@@ -9,6 +9,7 @@ import 'package:fl_clash/plugins/app.dart';
 import 'package:fl_clash/providers/providers.dart';
 import 'package:fl_clash/state.dart';
 import 'package:fl_clash/ui/icons/icons.dart';
+import 'package:fl_clash/views/config/kill_switch.dart';
 import 'package:fl_clash/views/config/on_demand.dart';
 import 'package:fl_clash/widgets/widgets.dart';
 import 'package:material_ui/material_ui.dart';
@@ -630,6 +631,8 @@ class GeneralView extends ConsumerWidget {
             title: appLocalizations.requestsAndUpdates,
             items: _requestItems(),
           ),
+          if (!safeModeBuild && (system.hasHelperService || system.isMacOS))
+            generateSection(items: const [KillSwitchItem()]),
           if (!simple) ...[
             generateSection(
               title: appLocalizations.inbound,
