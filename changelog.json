@@ -4,7 +4,7 @@
     {
       "version": "0.6.10",
       "tag": "v0.6.10",
-      "date": "2026-12-01",
+      "date": "2026-12-02",
       "prerelease": false,
       "groups": [
         {
@@ -13,6 +13,26 @@
             {
               "id": "97a876a",
               "text": "Add kill switch"
+            }
+          ]
+        },
+        {
+          "type": "fix",
+          "entries": [
+            {
+              "id": "a112dfe",
+              "scope": "core",
+              "text": "Keep setPowersave safe for callers that do not await"
+            },
+            {
+              "id": "2d30209",
+              "scope": "settings",
+              "text": "Show the kill switch in General"
+            },
+            {
+              "id": "3b4e95b",
+              "scope": "l10n",
+              "text": "Translate the kill switch for every locale"
             }
           ]
         }

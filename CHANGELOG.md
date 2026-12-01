@@ -1,10 +1,16 @@
 # Changelog
 
-## v0.6.10 (2026-12-01)
+## v0.6.10 (2026-12-02)
 
 **Features**
 
 - Add kill switch (97a876a)
+
+**Bug Fixes**
+
+- **core** Keep setPowersave safe for callers that do not await (a112dfe)
+- **settings** Show the kill switch in General (2d30209)
+- **l10n** Translate the kill switch for every locale (3b4e95b)
 
 ## v0.6.9 (2026-11-23)
 
