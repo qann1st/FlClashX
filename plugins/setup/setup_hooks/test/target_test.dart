@@ -31,8 +31,10 @@ void main() {
     });
   });
 
-  test('only Linux and Windows ship the Helper', () {
+  test('all desktop build targets ship the Helper', () {
     expect(Target.all.where((target) => target.hasHelper), [
+      Target.macosArm64,
+      Target.macosAmd64,
       Target.linuxArm64,
       Target.linuxAmd64,
       Target.windowsAmd64,
@@ -43,6 +45,7 @@ void main() {
   test('names the Rust target triple for Helper platforms', () {
     expect(Target.windowsAmd64.rustTriple, 'x86_64-pc-windows-msvc');
     expect(Target.linuxArm64.rustTriple, 'aarch64-unknown-linux-gnu');
-    expect(() => Target.macosArm64.rustTriple, throwsA(isA<BuildException>()));
+    expect(Target.macosArm64.rustTriple, 'aarch64-apple-darwin');
+    expect(Target.macosAmd64.rustTriple, 'x86_64-apple-darwin');
   });
 }

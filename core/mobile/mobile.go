@@ -84,6 +84,10 @@ func ForceGC() {
 	core.ForceGC()
 }
 
+func SetPowersave(mode int32) bool {
+	return core.SetPowersave(int(mode))
+}
+
 func UpdateDns(value string) {
 	core.UpdateDns(value)
 }

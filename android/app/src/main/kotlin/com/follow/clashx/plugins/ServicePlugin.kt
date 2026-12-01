@@ -6,7 +6,6 @@ import com.follow.clashx.common.Components
 import com.follow.clashx.common.GlobalState
 import com.follow.clashx.core.Core
 import com.follow.clashx.models.SharedState
-import com.follow.clashx.service.NetworkObserver
 import com.google.gson.Gson
 import io.flutter.embedding.engine.plugins.FlutterPlugin
 import io.flutter.plugin.common.BinaryMessenger
@@ -84,7 +83,7 @@ class ServicePlugin : FlutterPlugin, MethodChannel.MethodCallHandler {
                 channel.invokeMethod("vpnDemanded", demanded)
             }
         }
-        NetworkObserver.start()
+        ServiceController.observeDevice()
         ServiceController.setEventListener(::sendEvent)
             .onSuccess { result.success("") }
             .onFailure { error -> result.success(error.message.orEmpty()) }

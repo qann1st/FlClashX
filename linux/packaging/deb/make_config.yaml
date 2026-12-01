@@ -11,6 +11,7 @@ essential: false
 icon: ./assets/images/icon.png
 
 dependencies:
+  - nftables
   - libayatana-appindicator3-1
   - libsecret-1-0
 
@@ -19,6 +20,8 @@ dependencies:
 postuninstall_scripts:
   - 'case "${1:-}" in remove|purge) ;; *) exit 0 ;; esac'
   - 'systemctl disable --now flclashx-helper.service >/dev/null 2>&1 || true'
+  - 'nft delete table inet flclashx_kill_switch >/dev/null 2>&1 || true'
+  - 'rm -f /var/lib/flclashx-kill-switch.json /var/lib/flclashx-kill-switch.json.pending'
   - 'rm -f /etc/systemd/system/flclashx-helper.service'
   - 'systemctl daemon-reload >/dev/null 2>&1 || true'
 

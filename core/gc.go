@@ -6,23 +6,23 @@ import (
 )
 
 const (
-	gcMemoryLimitMobile  = 128 << 20
+	gcMemoryLimitIOS     = 128 << 20
 	gcMemoryLimitDesktop = 512 << 20
 )
 
-// Collecting only near the limit spares a phone the collector's usual minute-by-minute runs.
-func tuneGC() {
-	debug.SetGCPercent(-1)
-	debug.SetMemoryLimit(gcMemoryLimit())
-}
-
-func gcMemoryLimit() int64 {
-	if runtime.GOOS == "android" || runtime.GOOS == "ios" {
-		return gcMemoryLimitMobile
+func tuneGC(goos string) {
+	// A low fixed limit can keep the collector busy on Android as the live heap grows.
+	if goos == "android" {
+		return
 	}
-	return gcMemoryLimitDesktop
+	limit := int64(gcMemoryLimitDesktop)
+	if goos == "ios" {
+		limit = gcMemoryLimitIOS
+	}
+	debug.SetGCPercent(-1)
+	debug.SetMemoryLimit(limit)
 }
 
 func init() {
-	tuneGC()
+	tuneGC(runtime.GOOS)
 }

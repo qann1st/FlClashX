@@ -29,7 +29,8 @@ How it works:
   `GOOS=windows GOARCH=amd64`. Every other target, including Windows arm64,
   builds `core/go.mod`.
 - Android's `android/core` Gradle module runs `gomobile bind` against `core`,
-  so it builds `core/go.mod` (the original core) with `with_gvisor,cmfa`.
+  so it builds `core/go.mod` (the original core) with
+  `with_gvisor,cmfa,with_powersave,with_low_memory`.
 - Versions live in `build_config.yaml`:
   - `core_version` — original Prizrak-Core version, used everywhere but Windows;
   - `windows_core_version` — the fork's version, stamped into the Windows core.
@@ -134,8 +135,9 @@ starts compiling `transport/zapret`, the `-modfile` split is broken.
   `model.bin` and `smart_weight_data.csv` from the core home once per
   app + core version. Do not remove that cleanup: stale LightGBM files kept an
   idle phone writing to disk.
-- Android builds **without** `with_powersave`; do not add it back without the
-  matching host plumbing.
+- Android's `PowerObserver` supplies the core's `with_powersave` mode from
+  screen and Doze changes, including when Flutter is closed. Keep Android's
+  mode tied to the device state and desktop's mode tied to window visibility.
 
 ## 9. Upstream merge playbook (pluralplay/FlClashX)
 
@@ -202,3 +204,12 @@ tool/release.sh stable --push      # bumps, regenerates the changelog, tags, pus
 The tag starts `build.yaml`; afterwards upload the release assets to the S3
 bucket (files first, `update.json` last) and, when needed, run the `publish`
 workflow for the AUR package (`tag=<tag>`, `telegram=false`).
+
+## Codebase exploration
+
+- Before implementing changes, check whether graphify-out/graph.json exists.
+- If the graph is missing or outdated, use the $graphify skill to build or update it.
+- Before modifying code, use Graphify to identify relevant modules, dependencies and callers.
+- For architectural questions, prefer graphify query, explain and path.
+- Verify findings against source code before making changes.
+- Do not rebuild the graph unnecessarily.

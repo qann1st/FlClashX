@@ -13,6 +13,8 @@ object Core {
 
     fun forceGC() = Mobile.forceGC()
 
+    fun setPowersave(mode: Int) = Mobile.setPowersave(mode)
+
     fun updateDNS(
         dns: String,
     ) = Mobile.updateDns(dns)

@@ -8801,6 +8801,36 @@ class AppLocalizations {
       args: [],
     );
   }
+
+  /// `Kill Switch`
+  String get killSwitch {
+    return Intl.message('Kill Switch', name: 'killSwitch', desc: '', args: []);
+  }
+
+  /// `Blocks direct connections to known addresses for the selected domains. New addresses or encrypted DNS can bypass the block. Shared addresses can affect other sites.`
+  String get killSwitchDescription {
+    return Intl.message(
+      'Blocks direct connections to known addresses for the selected domains. New addresses or encrypted DNS can bypass the block. Shared addresses can affect other sites.',
+      name: 'killSwitchDescription',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Custom domains`
+  String get killSwitchDomains {
+    return Intl.message(
+      'Custom domains',
+      name: 'killSwitchDomains',
+      desc: '',
+      args: [],
+    );
+  }
+
+  /// `Custom`
+  String get killSwitchCustom {
+    return Intl.message('Custom', name: 'killSwitchCustom', desc: '', args: []);
+  }
 }
 
 class AppLocalizationDelegate extends LocalizationsDelegate<AppLocalizations> {

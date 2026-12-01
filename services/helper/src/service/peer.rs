@@ -288,10 +288,12 @@ where
         owner_sid,
         retry: None,
     };
+    let maintenance = super::kill_switch::start_maintenance();
     let (shutdown, drain) = bounded_shutdown(shutdown);
     drain
         .serve(warp::serve(routes()).serve_incoming_with_graceful_shutdown(incoming, shutdown))
         .await;
+    maintenance.abort();
     drop(published);
     release_managed_core_on_shutdown();
 

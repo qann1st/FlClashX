@@ -6,6 +6,7 @@ import 'dart:typed_data';
 import 'package:dio/dio.dart';
 import 'package:fl_clash/common/constant.dart';
 import 'package:fl_clash/core/desktop/helper_client.dart';
+import 'package:fl_clash/core/desktop/kill_switch.dart';
 import 'package:fl_clash/core/desktop/model.dart';
 import 'package:flutter_test/flutter_test.dart';
 
@@ -45,6 +46,28 @@ void main() {
       expect(response.sessionId, _sessionId);
     },
   );
+
+  test('reads and saves the system Kill Switch settings', () async {
+    const settings = KillSwitchSettings(
+      enabled: true,
+      presets: {'codex', 'custom'},
+      domains: ['example.org'],
+    );
+    final methods = <String>[];
+    final client = _client(
+      _ResponseAdapter((options) {
+        methods.add(options.method);
+        expect(options.path, endsWith('/kill-switch'));
+        if (options.method == 'POST') expect(options.data, settings.toJson());
+        return _jsonResponse(settings.toJson());
+      }),
+    );
+
+    final saved = await client.setKillSwitch(settings.toJson());
+    expect(KillSwitchSettings.fromJson(saved).presets, settings.presets);
+    expect(await client.getKillSwitch(), settings.toJson());
+    expect(methods, ['POST', 'GET']);
+  });
 
   test('start waits longer than a ping for the Helper to answer', () async {
     Duration? receiveTimeout;
@@ -365,7 +388,7 @@ void main() {
     },
   );
 
-  test('ping requires protocol 6 and the expected Helper path', () async {
+  test('ping checks the protocol and Helper path', () async {
     final adapter = _ResponseAdapter((options) {
       expect(options.queryParameters, {'coreSha256': _coreSha256});
       return ResponseBody.fromString(

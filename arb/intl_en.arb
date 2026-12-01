@@ -1042,5 +1042,9 @@
   "subscriptionUpdated": "Subscription updated",
   "pullToTestDelay": "Pull down to test the delay",
   "releaseToTestDelay": "Release to test the delay",
-  "fullSettingsUnlocked": "Full settings are open until the app restarts"
+  "fullSettingsUnlocked": "Full settings are open until the app restarts",
+  "killSwitch": "Kill Switch",
+  "killSwitchDescription": "Blocks direct connections to known addresses for the selected domains. New addresses or encrypted DNS can bypass the block. Shared addresses can affect other sites.",
+  "killSwitchDomains": "Custom domains",
+  "killSwitchCustom": "Custom"
 }

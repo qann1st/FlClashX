@@ -1,0 +1,1 @@
+{"nodes": [{"id": "$graphify-root$_plugins_wifi_ssid_android_build_gradle", "label": "build.gradle", "file_type": "code", "source_file": "plugins/wifi_ssid/android/build.gradle", "source_location": "L1"}], "edges": [], "raw_calls": [], "parse_errors": {"first_error_line": 29, "multiline_error": false}}

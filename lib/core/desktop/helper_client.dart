@@ -260,6 +260,30 @@ final class HelperClient {
   /// slow to tear down its TUN reports as stopped rather than as a transport error.
   static const stopTimeout = Duration(seconds: 6);
 
+  Future<Map<String, Object?>> getKillSwitch() => _killSwitch();
+
+  Future<Map<String, Object?>> setKillSwitch(Map<String, Object?> settings) =>
+      _killSwitch(settings);
+
+  Future<Map<String, Object?>> _killSwitch([
+    Map<String, Object?>? settings,
+  ]) async {
+    final options = _options(
+      ResponseType.json,
+      receiveTimeout: const Duration(seconds: 30),
+    )..method = settings == null ? 'GET' : 'POST';
+    try {
+      final response = await _dio.request<Object?>(
+        '$baseUrl/kill-switch',
+        data: settings,
+        options: options,
+      );
+      return _responseMap(response, operation: 'kill switch');
+    } on DioException catch (error) {
+      throw _mapDioException(error, operation: 'kill switch');
+    }
+  }
+
   Future<HelperStartResponse> start({
     required String address,
     required String sessionId,

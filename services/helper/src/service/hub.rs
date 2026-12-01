@@ -1,3 +1,4 @@
+use super::kill_switch;
 use once_cell::sync::Lazy;
 use serde::{Deserialize, Serialize};
 use sha2::{Digest, Sha256};
@@ -43,9 +44,9 @@ const CORE_SOCKET_PREFIX: &str = "/tmp/FlClashSocket_";
 const CORE_SOCKET_SUFFIX: &str = ".sock";
 const PROTOCOL_VERSION_HEADER: &str = "x-flclashx-helper-protocol";
 #[cfg(windows)]
-const PROTOCOL_VERSION: &str = "8";
+const PROTOCOL_VERSION: &str = "9";
 #[cfg(not(windows))]
-const PROTOCOL_VERSION: &str = "6";
+const PROTOCOL_VERSION: &str = "7";
 const EXPECTED_CORE_SHA256: &str = env!("CORE_SHA256");
 const LOG_CAPACITY: usize = 100;
 const MAX_REQUEST_BODY_BYTES: u64 = 4096;
@@ -757,7 +758,7 @@ async fn handle_rejection(rejection: Rejection) -> Result<warp::reply::Response,
         return Ok(warp::reply::with_header(
             error_response(
                 "invalidRequest",
-                "request body exceeds 4096 bytes",
+                "request body exceeds the allowed size",
                 StatusCode::PAYLOAD_TOO_LARGE,
             ),
             "connection",
@@ -850,9 +851,42 @@ pub(super) fn routes() -> impl Filter<Extract = (impl Reply,), Error = Infallibl
         .and(warp::get())
         .map(get_logs);
 
+    let kill_switch_status = warp::path("kill-switch")
+        .and(warp::path::end())
+        .and(warp::get())
+        .and_then(|| async { kill_switch_response(kill_switch::settings().await) });
+    let kill_switch_update = warp::path("kill-switch")
+        .and(warp::path::end())
+        .and(warp::post())
+        .and(warp::body::content_length_limit(20 * 1024))
+        .and(warp::body::json())
+        .and_then(|settings| async move {
+            kill_switch_response(kill_switch::set_settings(settings).await)
+        });
+
     native_client
-        .and(api_ping.or(api_start).or(api_stop).or(api_logs))
+        .and(
+            api_ping
+                .or(api_start)
+                .or(api_stop)
+                .or(api_logs)
+                .or(kill_switch_status)
+                .or(kill_switch_update),
+        )
         .recover(handle_rejection)
+}
+
+fn kill_switch_response(
+    result: anyhow::Result<kill_switch::Settings>,
+) -> Result<warp::reply::Response, Infallible> {
+    Ok(match result {
+        Ok(settings) => json_response(&settings, StatusCode::OK),
+        Err(error) => error_response(
+            "killSwitchFailed",
+            format!("{error:#}"),
+            StatusCode::UNPROCESSABLE_ENTITY,
+        ),
+    })
 }
 
 pub(super) fn ensure_core_sha256_configured() -> anyhow::Result<()> {
@@ -1020,7 +1054,7 @@ mod tests {
 
     #[test]
     fn protocol_uses_lowercase_session_ownership() {
-        assert_eq!(PROTOCOL_VERSION, if cfg!(windows) { "8" } else { "6" });
+        assert_eq!(PROTOCOL_VERSION, if cfg!(windows) { "9" } else { "7" });
         assert!(is_valid_session_id("0123456789abcdef0123456789abcdef"));
         assert!(!is_valid_session_id("ABCDEF0123456789abcdef0123456789"));
         assert!(!is_valid_session_id("0123456789abcdef"));
@@ -1150,6 +1184,26 @@ mod tests {
         );
         let body: serde_json::Value = serde_json::from_slice(response.body()).unwrap();
         assert_eq!(body["code"], "coreSha256Mismatch");
+    }
+
+    #[tokio::test]
+    async fn kill_switch_rejects_an_empty_enabled_policy_and_browser_requests() {
+        let serve = routes();
+        let response = warp::test::request()
+            .method("POST")
+            .path("/kill-switch")
+            .json(&serde_json::json!({"enabled": true}))
+            .reply(&serve)
+            .await;
+        assert_eq!(response.status(), StatusCode::UNPROCESSABLE_ENTITY);
+        let response = warp::test::request()
+            .method("POST")
+            .path("/kill-switch")
+            .header("origin", "https://example.org")
+            .json(&serde_json::json!({"enabled": false}))
+            .reply(&serve)
+            .await;
+        assert_eq!(response.status(), StatusCode::FORBIDDEN);
     }
 
     #[tokio::test]

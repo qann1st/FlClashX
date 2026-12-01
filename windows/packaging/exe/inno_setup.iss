@@ -298,7 +298,8 @@ begin
       ShutDownApp;
       StopWinDivert;
       ClearStaleProxy;
-      RunHidden('sc.exe', 'delete "' + HelperService + '"');
+      if RunHidden(ExpandConstant('{app}\') + HelperService + '.exe', 'uninstall') <> 0 then
+        RunHidden('sc.exe', 'delete "' + HelperService + '"');
     end;
     usPostUninstall:
     begin

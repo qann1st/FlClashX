@@ -30,7 +30,7 @@ const helperPortValue = 'Port';
 const helperSocketPath = '/run/flclashx/helper.sock';
 const helperUnitPath = '/etc/systemd/system/flclashx-helper.service';
 const helperProtocolVersionHeader = 'x-flclashx-helper-protocol';
-final helperProtocolVersion = Platform.isWindows ? '8' : '6';
+final helperProtocolVersion = Platform.isWindows ? '9' : '7';
 const maxTextScale = 1.4;
 const minTextScale = 0.8;
 

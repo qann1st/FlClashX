@@ -13,6 +13,7 @@ icon: ./assets/images/icon.png
 # AutoReqProv is off, so the tray's AppIndicator is required by its soname,
 # which every distro's package provides under its own name.
 requires:
+  - nftables
   - libsecret
   - libayatana-appindicator3.so.1()(64bit)
 
@@ -30,6 +31,8 @@ postinstall_scripts:
 postuninstall_scripts:
   - '[ "$1" = 0 ] || exit 0'
   - 'systemctl disable --now flclashx-helper.service >/dev/null 2>&1 || true'
+  - 'nft delete table inet flclashx_kill_switch >/dev/null 2>&1 || true'
+  - 'rm -f /var/lib/flclashx-kill-switch.json /var/lib/flclashx-kill-switch.json.pending'
   - 'rm -f /etc/systemd/system/flclashx-helper.service'
   - 'systemctl daemon-reload >/dev/null 2>&1 || true'
 

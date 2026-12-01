@@ -21,10 +21,13 @@ import java.util.concurrent.ConcurrentHashMap
 private data class NetworkInfo(
     @Volatile var losingUntilMillis: Long = 0,
     @Volatile var dnsList: List<InetAddress> = emptyList(),
+    @Volatile var rank: NetworkRank? = null,
 ) {
     val priorityPenalty: Int
         get() = if (losingUntilMillis > System.currentTimeMillis()) 10 else 0
 }
+
+private data class NetworkRank(val transportPriority: Int, val validated: Boolean)
 
 // Outlives every service run: the Core also tests delays and updates providers
 // while stopped, and a `system` nameserver has no upstream until DNS arrives here.
@@ -39,6 +42,7 @@ object NetworkObserver {
     }
     private var currentDnsList = listOf<String>()
     private var currentNetwork: Network? = null
+    private var currentValidated = false
     private var started = false
 
     private val request = NetworkRequest.Builder().apply {
@@ -74,6 +78,14 @@ object NetworkObserver {
             scheduleUpdateDns()
         }
 
+        override fun onCapabilitiesChanged(network: Network, capabilities: NetworkCapabilities) {
+            val info = networkInfos[network] ?: return
+            val rank = networkRank(capabilities)
+            if (info.rank == rank) return
+            info.rank = rank
+            scheduleUpdateDns()
+        }
+
         override fun onLinkPropertiesChanged(network: Network, linkProperties: LinkProperties) {
             networkInfos[network]?.dnsList = linkProperties.dnsServers
             scheduleUpdateDns()
@@ -97,9 +109,8 @@ object NetworkObserver {
             .onFailure { error -> GlobalState.log("Unable to observe networks: $error") }
     }
 
-    private fun networkPriority(entry: Map.Entry<Network, NetworkInfo>): Int {
-        val capabilities = connectivity?.getNetworkCapabilities(entry.key)
-        return when {
+    private fun networkRank(capabilities: NetworkCapabilities?): NetworkRank {
+        val transportPriority = when {
             capabilities == null -> 100
             capabilities.hasTransport(NetworkCapabilities.TRANSPORT_VPN) -> 90
             capabilities.hasTransport(NetworkCapabilities.TRANSPORT_WIFI) -> 0
@@ -113,13 +124,25 @@ object NetworkObserver {
                 capabilities.hasTransport(TRANSPORT_SATELLITE) -> 5
 
             else -> 20
-        } + entry.value.priorityPenalty
+        }
+        return NetworkRank(
+            transportPriority,
+            capabilities?.hasCapability(NetworkCapabilities.NET_CAPABILITY_VALIDATED) == true,
+        )
     }
 
     @Synchronized
     private fun updateDns() {
-        val preferred = networkInfos.entries.minByOrNull(::networkPriority)
+        val preferred = networkInfos.entries.asSequence()
+            .map { entry ->
+                val rank = entry.value.rank ?: networkRank(connectivity?.getNetworkCapabilities(entry.key))
+                entry to rank
+            }
+            .minByOrNull { (entry, rank) ->
+                networkPreference(rank.transportPriority + entry.value.priorityPenalty, rank.validated)
+            }
         val dnsList = preferred
+            ?.first
             ?.value
             ?.dnsList
             .orEmpty()
@@ -129,18 +152,32 @@ object NetworkObserver {
             currentDnsList = dnsList
             Core.updateDNS(dnsList.joinToString(","))
         }
-        val network = preferred?.key ?: return
+        if (preferred == null) {
+            currentValidated = false
+            return
+        }
+        val (entry, rank) = preferred
         // Sockets protected onto the network we left stay bound to it; closing
-        // them makes apps reconnect now instead of after a TCP timeout.
-        if (currentNetwork != null && currentNetwork != network) {
+        // them also clears stale connections when the same network recovers.
+        val resetConnections = currentNetwork != null &&
+            shouldResetNetwork(currentNetwork == entry.key, currentValidated, rank.validated)
+        if (resetConnections) {
             Core.resetNetwork()
         }
-        currentNetwork = network
+        currentNetwork = entry.key
+        currentValidated = rank.validated
     }
 }
 
+internal fun networkPreference(transportPriority: Int, validated: Boolean): Int =
+    transportPriority + if (validated) 0 else UNVALIDATED_NETWORK_PENALTY
+
+internal fun shouldResetNetwork(sameNetwork: Boolean, wasValidated: Boolean, validated: Boolean): Boolean =
+    !sameNetwork || (!wasValidated && validated)
+
 private const val DNS_PORT = 53
 private const val DNS_UPDATE_DELAY_MILLIS = 200L
+private const val UNVALIDATED_NETWORK_PENALTY = 100
 
 private fun InetAddress.asSocketAddressText(port: Int): String = when (this) {
     is Inet6Address -> "[$hostAddress]:$port"

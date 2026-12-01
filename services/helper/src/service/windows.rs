@@ -201,7 +201,8 @@ fn crash_recovery() -> ServiceFailureActions {
 fn uninstall_service() -> Result<()> {
     let manager = ServiceManager::local_computer(None::<&str>, ServiceManagerAccess::CONNECT)
         .context("open Windows service manager")?;
-    remove_existing_service(&manager)
+    remove_existing_service(&manager)?;
+    super::kill_switch::uninstall()
 }
 
 fn remove_existing_service(manager: &ServiceManager) -> Result<()> {

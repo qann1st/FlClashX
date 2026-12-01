@@ -610,8 +610,11 @@ abstract class CoreHandlerInterface with CoreInterface {
       _invokeUnobserved(CoreMethod.setHostActive, arguments: active);
 
   @override
-  FutureOr<void> setPowersave(CorePowersave mode) =>
-      _invokeUnobserved(CoreMethod.setPowersave, arguments: mode.value);
+  Future<void> setPowersave(CorePowersave mode) async {
+    if (!system.isAndroid) {
+      await _invokeUnobserved(CoreMethod.setPowersave, arguments: mode.value);
+    }
+  }
 
   /// For calls whose callers never wait on them, so a Core that is gone or
   /// restarting cannot surface as an unhandled asynchronous error.

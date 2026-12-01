@@ -4,6 +4,7 @@ import (
 	"testing"
 
 	"github.com/metacubex/mihomo/component/powersave"
+	"github.com/metacubex/mihomo/constant/features"
 )
 
 func TestSetPowersaveAcceptsOnlyCoreModes(t *testing.T) {
@@ -15,11 +16,14 @@ func TestSetPowersaveAcceptsOnlyCoreModes(t *testing.T) {
 		powersave.Background,
 		powersave.Idle,
 	} {
-		if !handleSetPowersave(int(mode)) {
+		if !SetPowersave(int(mode)) {
 			t.Fatalf("mode %v was refused", mode)
 		}
+		if got := powersave.Current(); features.WithPowerSave && got != mode {
+			t.Errorf("current power mode = %v, want %v", got, mode)
+		}
 	}
-	if handleSetPowersave(-1) || handleSetPowersave(int(powersave.Idle)+1) {
+	if SetPowersave(-1) || SetPowersave(int(powersave.Idle)+1) {
 		t.Fatal("an invalid power-save mode was accepted")
 	}
 }

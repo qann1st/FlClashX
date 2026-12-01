@@ -34,7 +34,8 @@ class Target {
     throw BuildException('No $platform Core target for GOARCH $goarch');
   }
 
-  bool get hasHelper => goos == 'linux' || goos == 'windows';
+  bool get hasHelper =>
+      goos == 'linux' || goos == 'windows' || goos == 'darwin';
 
   String get executableExtension => goos == 'windows' ? '.exe' : '';
 
@@ -49,6 +50,7 @@ class Target {
     return switch (goos) {
       'windows' => '$arch-pc-windows-msvc',
       'linux' => '$arch-unknown-linux-gnu',
+      'darwin' => '$arch-apple-darwin',
       _ => throw BuildException('No Rust target for $this'),
     };
   }

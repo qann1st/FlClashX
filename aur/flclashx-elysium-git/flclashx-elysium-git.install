@@ -19,3 +19,11 @@ post_upgrade() {
     systemctl try-restart flclashx-helper.service >/dev/null 2>&1 || true
     post_install
 }
+
+post_remove() {
+    systemctl disable --now flclashx-helper.service >/dev/null 2>&1 || true
+    nft delete table inet flclashx_kill_switch >/dev/null 2>&1 || true
+    rm -f /var/lib/flclashx-kill-switch.json /var/lib/flclashx-kill-switch.json.pending
+    rm -f /etc/systemd/system/flclashx-helper.service
+    systemctl daemon-reload >/dev/null 2>&1 || true
+}

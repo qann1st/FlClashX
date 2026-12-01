@@ -236,6 +236,7 @@ fn install_service() -> Result<()> {
 
 fn uninstall_service() -> Result<()> {
     silence_systemctl(&["disable", "--now", SERVICE_NAME]);
+    super::kill_switch::uninstall()?;
     match fs::remove_file(UNIT_PATH) {
         Ok(()) => {}
         Err(error) if error.kind() == ErrorKind::NotFound => return Ok(()),
@@ -279,10 +280,12 @@ fn run_service() -> Result<()> {
             }
         };
         let incoming = AuthorizedIncoming::bind(owner)?;
+        let maintenance = super::kill_switch::start_maintenance();
         let (shutdown, drain) = bounded_shutdown(shutdown);
         drain
             .serve(warp::serve(routes()).serve_incoming_with_graceful_shutdown(incoming, shutdown))
             .await;
+        maintenance.abort();
         release_managed_core_on_shutdown();
         Ok(())
     })
