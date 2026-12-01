@@ -1042,5 +1042,9 @@
   "subscriptionUpdated": "サブスクリプションを更新しました",
   "pullToTestDelay": "下に引いて遅延をテスト",
   "releaseToTestDelay": "指を離すと遅延をテスト",
-  "fullSettingsUnlocked": "アプリを再起動するまで、すべての設定が表示されます"
+  "fullSettingsUnlocked": "アプリを再起動するまで、すべての設定が表示されます",
+  "killSwitch": "キルスイッチ",
+  "killSwitchDescription": "選択したドメインの既知のアドレスへの直接接続をブロックします。新しいアドレスや暗号化 DNS はブロックを回避できます。共有アドレスは他のサイトに影響する場合があります。",
+  "killSwitchDomains": "カスタムドメイン",
+  "killSwitchCustom": "カスタム"
 }

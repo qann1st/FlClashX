@@ -1142,6 +1142,14 @@ class MessageLookup extends MessageLookupByLibrary {
       "Intervalle keep-alive TCP",
     ),
     "key": MessageLookupByLibrary.simpleMessage("Clé"),
+    "killSwitch": MessageLookupByLibrary.simpleMessage("Kill Switch"),
+    "killSwitchCustom": MessageLookupByLibrary.simpleMessage("Personnalisé"),
+    "killSwitchDescription": MessageLookupByLibrary.simpleMessage(
+      "Bloque les connexions directes vers les adresses connues des domaines sélectionnés. Les nouvelles adresses ou le DNS chiffré peuvent contourner le blocage. Les adresses partagées peuvent affecter d\'autres sites.",
+    ),
+    "killSwitchDomains": MessageLookupByLibrary.simpleMessage(
+      "Domaines personnalisés",
+    ),
     "ko": MessageLookupByLibrary.simpleMessage("Coréen"),
     "label": MessageLookupByLibrary.simpleMessage("Libellé"),
     "language": MessageLookupByLibrary.simpleMessage("Langue"),

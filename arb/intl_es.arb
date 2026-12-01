@@ -1042,5 +1042,9 @@
   "subscriptionUpdated": "Suscripción actualizada",
   "pullToTestDelay": "Desliza hacia abajo para medir la latencia",
   "releaseToTestDelay": "Suelta para medir la latencia",
-  "fullSettingsUnlocked": "Todos los ajustes quedan abiertos hasta reiniciar la aplicación"
+  "fullSettingsUnlocked": "Todos los ajustes quedan abiertos hasta reiniciar la aplicación",
+  "killSwitch": "Kill Switch",
+  "killSwitchDescription": "Bloquea las conexiones directas a direcciones conocidas de los dominios seleccionados. Las direcciones nuevas o el DNS cifrado pueden eludir el bloqueo. Las direcciones compartidas pueden afectar a otros sitios.",
+  "killSwitchDomains": "Dominios personalizados",
+  "killSwitchCustom": "Personalizado"
 }

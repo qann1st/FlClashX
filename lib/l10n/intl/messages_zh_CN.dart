@@ -831,6 +831,12 @@ class MessageLookup extends MessageLookupByLibrary {
     "keepAliveIdle": MessageLookupByLibrary.simpleMessage("TCP 保持活动空闲时间"),
     "keepAliveIntervalDesc": MessageLookupByLibrary.simpleMessage("TCP保持活动间隔"),
     "key": MessageLookupByLibrary.simpleMessage("键"),
+    "killSwitch": MessageLookupByLibrary.simpleMessage("断网保护"),
+    "killSwitchCustom": MessageLookupByLibrary.simpleMessage("自定义"),
+    "killSwitchDescription": MessageLookupByLibrary.simpleMessage(
+      "阻止直接连接所选域名的已知地址。新地址或加密 DNS 可能绕过拦截。共享地址可能影响其他网站。",
+    ),
+    "killSwitchDomains": MessageLookupByLibrary.simpleMessage("自定义域名"),
     "ko": MessageLookupByLibrary.simpleMessage("韩语"),
     "label": MessageLookupByLibrary.simpleMessage("标签"),
     "language": MessageLookupByLibrary.simpleMessage("语言"),

@@ -1042,5 +1042,9 @@
   "subscriptionUpdated": "订阅已更新",
   "pullToTestDelay": "下拉以测试延迟",
   "releaseToTestDelay": "松开以测试延迟",
-  "fullSettingsUnlocked": "完整设置已开启，直到应用重启"
+  "fullSettingsUnlocked": "完整设置已开启，直到应用重启",
+  "killSwitch": "断网保护",
+  "killSwitchDescription": "阻止直接连接所选域名的已知地址。新地址或加密 DNS 可能绕过拦截。共享地址可能影响其他网站。",
+  "killSwitchDomains": "自定义域名",
+  "killSwitchCustom": "自定义"
 }

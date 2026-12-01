@@ -1042,5 +1042,9 @@
   "subscriptionUpdated": "구독을 업데이트했습니다",
   "pullToTestDelay": "아래로 당겨 지연 테스트",
   "releaseToTestDelay": "놓으면 지연을 테스트합니다",
-  "fullSettingsUnlocked": "앱을 다시 시작할 때까지 전체 설정이 열립니다"
+  "fullSettingsUnlocked": "앱을 다시 시작할 때까지 전체 설정이 열립니다",
+  "killSwitch": "킬 스위치",
+  "killSwitchDescription": "선택한 도메인의 알려진 주소로의 직접 연결을 차단합니다. 새 주소나 암호화된 DNS는 차단을 우회할 수 있습니다. 공유 주소는 다른 사이트에 영향을 줄 수 있습니다.",
+  "killSwitchDomains": "사용자 지정 도메인",
+  "killSwitchCustom": "사용자 지정"
 }

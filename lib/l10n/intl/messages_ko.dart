@@ -899,6 +899,12 @@ class MessageLookup extends MessageLookupByLibrary {
       "TCP 킵얼라이브 간격",
     ),
     "key": MessageLookupByLibrary.simpleMessage("키"),
+    "killSwitch": MessageLookupByLibrary.simpleMessage("킬 스위치"),
+    "killSwitchCustom": MessageLookupByLibrary.simpleMessage("사용자 지정"),
+    "killSwitchDescription": MessageLookupByLibrary.simpleMessage(
+      "선택한 도메인의 알려진 주소로의 직접 연결을 차단합니다. 새 주소나 암호화된 DNS는 차단을 우회할 수 있습니다. 공유 주소는 다른 사이트에 영향을 줄 수 있습니다.",
+    ),
+    "killSwitchDomains": MessageLookupByLibrary.simpleMessage("사용자 지정 도메인"),
     "ko": MessageLookupByLibrary.simpleMessage("한국어"),
     "label": MessageLookupByLibrary.simpleMessage("레이블"),
     "language": MessageLookupByLibrary.simpleMessage("언어"),

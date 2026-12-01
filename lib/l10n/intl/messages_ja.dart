@@ -914,6 +914,12 @@ class MessageLookup extends MessageLookupByLibrary {
       "TCPキープアライブ間隔",
     ),
     "key": MessageLookupByLibrary.simpleMessage("キー"),
+    "killSwitch": MessageLookupByLibrary.simpleMessage("キルスイッチ"),
+    "killSwitchCustom": MessageLookupByLibrary.simpleMessage("カスタム"),
+    "killSwitchDescription": MessageLookupByLibrary.simpleMessage(
+      "選択したドメインの既知のアドレスへの直接接続をブロックします。新しいアドレスや暗号化 DNS はブロックを回避できます。共有アドレスは他のサイトに影響する場合があります。",
+    ),
+    "killSwitchDomains": MessageLookupByLibrary.simpleMessage("カスタムドメイン"),
     "ko": MessageLookupByLibrary.simpleMessage("韓国語"),
     "label": MessageLookupByLibrary.simpleMessage("ラベル"),
     "language": MessageLookupByLibrary.simpleMessage("言語"),
