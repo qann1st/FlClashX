@@ -1,5 +1,11 @@
 # Changelog
 
+## v0.6.10 (2026-12-01)
+
+**Features**
+
+- Add kill switch (97a876a)
+
 ## v0.6.9 (2026-11-23)
 
 **Bug Fixes**
