@@ -19,7 +19,7 @@ on:
         type: string
         required: false
       macos_runner:
-        description: 'Runner image for the macOS arm64 build; defaults to macos-26. Another image dodges a pool GitHub cannot allocate.'
+        description: 'Runner image for the macOS arm64 build; defaults to macos-15. Another image dodges a pool GitHub cannot allocate.'
         type: string
         required: false
       source_run_id:
@@ -32,7 +32,10 @@ on:
         required: false
 
 concurrency:
-  group: ${{ github.workflow }}-${{ github.ref }}
+  # A force-moved tag must not queue behind a run still holding the old commit
+  # (a macOS runner GitHub never allocated can keep it alive for hours), so a
+  # tag run gets a group of its own. Branch pushes keep cancelling each other.
+  group: ${{ github.workflow }}-${{ github.ref }}${{ startsWith(github.ref, 'refs/tags/v') && format('-{0}', github.sha) || '' }}
   cancel-in-progress: ${{ !startsWith(github.ref, 'refs/tags/v') }}
 
 env:
@@ -399,7 +402,9 @@ jobs:
             os: macos-26-intel
             arch: amd64
           - platform: macos
-            os: ${{ inputs.macos_runner || 'macos-26' }}
+            # macos-15 is arm64 and carries Xcode 26.3; macos-26 arm64 is the
+            # image GitHub has repeatedly failed to allocate for this fork.
+            os: ${{ inputs.macos_runner || 'macos-15' }}
             arch: arm64
           - platform: windows
             os: windows-11-arm
