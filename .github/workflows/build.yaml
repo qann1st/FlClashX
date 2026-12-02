@@ -602,6 +602,7 @@ jobs:
 
   upload:
     permissions:
+      actions: read
       contents: write
     needs: [ build, dart, plugins, go, android, rust, windows-helper-test ]
     # The checks are skipped where the repository is private, so a skipped one
