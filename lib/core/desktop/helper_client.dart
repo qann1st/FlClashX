@@ -265,6 +265,20 @@ final class HelperClient {
   Future<Map<String, Object?>> setKillSwitch(Map<String, Object?> settings) =>
       _killSwitch(settings);
 
+  Future<void> refreshKillSwitch() async {
+    try {
+      await _dio.post<Object?>(
+        '$baseUrl/kill-switch/refresh',
+        options: _options(
+          ResponseType.json,
+          receiveTimeout: const Duration(seconds: 30),
+        ),
+      );
+    } on DioException catch (error) {
+      throw _mapDioException(error, operation: 'refresh kill switch');
+    }
+  }
+
   Future<Map<String, Object?>> _killSwitch([
     Map<String, Object?>? settings,
   ]) async {

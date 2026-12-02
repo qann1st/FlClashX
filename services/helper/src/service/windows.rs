@@ -42,6 +42,7 @@ pub fn main() -> Result<()> {
     match service_command(std::env::args_os().skip(1))? {
         ServiceCommand::Run { owner_sid } => start_service(owner_sid).map_err(Into::into),
         ServiceCommand::Install { owner_pid } => install_service(owner_pid),
+        ServiceCommand::PrepareKillSwitchUpdate => super::kill_switch::restore(),
         ServiceCommand::Uninstall => uninstall_service(),
     }
 }

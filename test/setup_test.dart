@@ -263,7 +263,7 @@ hooks:
         script,
         matches(
           RegExp(
-            r'ShutDownApp;\s+ClearStaleProxyBeforeInstall;\s+StopWinDivert;\s+Result',
+            r'ShutDownApp;\s+ClearStaleProxyBeforeInstall;',
           ),
         ),
         reason: 'an aborted install must not leave the proxy on a dead port',
@@ -287,7 +287,10 @@ hooks:
         'windows/packaging/exe/inno_setup.iss',
       ).readAsStringSync();
 
-      expect(script, contains('Excludes: "WinDivert64.sys"'));
+      expect(
+        script,
+        contains('Excludes: "WinDivert64.sys,FlClashXHelperService.exe"'),
+      );
       expect(
         script,
         contains(
@@ -296,6 +299,38 @@ hooks:
         ),
       );
     });
+
+    test(
+      'the Windows installer checks Kill Switch before replacing files',
+      () {
+        final script = File(
+          'windows/packaging/exe/inno_setup.iss',
+        ).readAsStringSync();
+        final helper = File(
+          'services/helper/src/service/kill_switch_windows.rs',
+        ).readAsStringSync();
+        expect(script, contains(r'SOFTWARE\FlClashX\KillSwitch'));
+        expect(helper, contains(r'SOFTWARE\FlClashX\KillSwitch'));
+        expect(helper, contains('flags: FWPM_FILTER_FLAG_PERSISTENT'));
+        expect(helper, contains('serviceName: null_mut()'));
+        expect(
+          script,
+          contains("ExtractTemporaryFile(HelperService + '.exe')"),
+        );
+        expect(script, contains("'kill-switch-prepare-update'"));
+        expect(
+          script,
+          matches(
+            RegExp(
+              r'function PrepareToInstall[^;]+;\s*begin\s*'
+              r'ShutDownApp;\s*ClearStaleProxyBeforeInstall;[^;]*'
+              r'Result := CheckKillSwitchForUpgrade;\s*if Result <> .+ then\s*begin\s*'
+              r'ReleaseHelper;\s*Exit;\s*end;\s*StopWinDivert;',
+            ),
+          ),
+        );
+      },
+    );
 
     test('the installer takes over a 0.4 FlClashX registration in place', () {
       final script = File(

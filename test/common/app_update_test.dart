@@ -230,21 +230,16 @@ void main() {
       logPath: r'C:\Temp\FlClashX-update.log',
     );
 
-    test('waits for the app, stops the helper and then opens the setup', () {
+    test('waits for the app and leaves the Helper running for Setup', () {
       final launcher = script();
       final waitForApp = launcher.indexOf(r'$appPid = 4242');
-      final stopService = launcher.indexOf(
-        'sc.exe stop "FlClashXHelperService"',
-      );
-      final queryService = launcher.indexOf('sc.exe query');
       final startSetup = launcher.indexOf(
         r"Start-Process -FilePath 'C:\Temp\FlClashX-update-setup.exe'",
       );
 
       expect(waitForApp, greaterThan(-1));
-      expect(stopService, greaterThan(waitForApp));
-      expect(queryService, greaterThan(stopService));
-      expect(startSetup, greaterThan(queryService));
+      expect(startSetup, greaterThan(waitForApp));
+      expect(launcher, isNot(contains('sc.exe')));
     });
 
     test('leaves the wizard to the user', () {

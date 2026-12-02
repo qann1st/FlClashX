@@ -287,7 +287,7 @@ pub(crate) fn main() -> Result<()> {
         (Some("kill-switch-refresh"), None) => {
             let _guard = lock()?;
             super::restore()?;
-            runtime.block_on(super::refresh())?;
+            runtime.block_on(super::refresh(false))?;
         }
         _ => bail!("invalid kill switch helper command"),
     }

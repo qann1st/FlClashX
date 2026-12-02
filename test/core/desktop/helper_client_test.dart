@@ -84,6 +84,25 @@ void main() {
     expect(receiveTimeout, greaterThan(const Duration(seconds: 2)));
   });
 
+  test('refreshes Kill Switch without resaving its settings', () async {
+    final client = _client(
+      _ResponseAdapter((options) {
+        expect(options.method, 'POST');
+        expect(options.path, endsWith('/kill-switch/refresh'));
+        expect(options.data, isNull);
+        return ResponseBody.fromString(
+          'null',
+          200,
+          headers: {
+            Headers.contentTypeHeader: [Headers.jsonContentType],
+          },
+        );
+      }),
+    );
+
+    await client.refreshKillSwitch();
+  });
+
   test('start surfaces the OS error the Helper attaches', () async {
     final client = _client(
       _ResponseAdapter(

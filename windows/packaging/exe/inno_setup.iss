@@ -33,6 +33,7 @@ const
   SHCNE_ASSOCCHANGED = $08000000;
   SHCNF_IDLIST = $0000;
   HelperService = 'FlClashXHelperService';
+  KillSwitchKey = 'SOFTWARE\FlClashX\KillSwitch';
   LegacyUninstallKey = 'Software\Microsoft\Windows\CurrentVersion\Uninstall\728B3532-C74B-4870-9068-BE70FE12A3E6_is1';
   LegacyHelperService = 'FlClashHelperService';
 
@@ -226,12 +227,29 @@ begin
   Result := True;
 end;
 
+function CheckKillSwitchForUpgrade(): String;
+begin
+  Result := '';
+  if not RegValueExists(HKEY_LOCAL_MACHINE_64, KillSwitchKey, 'State') then
+    Exit;
+  ExtractTemporaryFile(HelperService + '.exe');
+  if RunHidden(ExpandConstant('{tmp}\') + HelperService + '.exe', 'kill-switch-prepare-update') <> 0 then
+    Result := CustomMessage('KillSwitchUpgradeFailed');
+end;
+
 function PrepareToInstall(var NeedsRestart: Boolean): String;
 begin
   ShutDownApp;
   ClearStaleProxyBeforeInstall;
+  // The filters persist in WFP. With the old Helper stopped, its DNS refresh
+  // cannot race the check of the saved policy.
+  Result := CheckKillSwitchForUpgrade;
+  if Result <> '' then
+  begin
+    ReleaseHelper;
+    Exit;
+  end;
   StopWinDivert;
-  Result := '';
 end;
 
 procedure DeinitializeSetup();
@@ -325,6 +343,7 @@ english.ContinueHint=Click Next to continue the upgrade, or Cancel to exit.
 english.CurrentVersion=Current version: %1
 english.NewVersion=New version: %1
 english.RemoveUserData=Remove the application's user data?
+english.KillSwitchUpgradeFailed=Setup could not confirm the Kill Switch firewall rules. The update was stopped.
 russian.Upgrade=Обновление
 russian.FreshInstall=Новая установка
 russian.InstalledVersion=Обнаружена установленная версия %1.
@@ -334,6 +353,7 @@ russian.ContinueHint=Нажмите «Далее», чтобы продолжи�
 russian.CurrentVersion=Текущая версия: %1
 russian.NewVersion=Новая версия: %1
 russian.RemoveUserData=Удалить пользовательские данные программы?
+russian.KillSwitchUpgradeFailed=Установщик не смог подтвердить правила брандмауэра Kill Switch. Обновление остановлено.
 chineseSimplified.Upgrade=升级
 chineseSimplified.FreshInstall=全新安装
 chineseSimplified.InstalledVersion=已安装版本 %1。
@@ -343,12 +363,14 @@ chineseSimplified.ContinueHint=点击“下一步”继续升级，或点击“�
 chineseSimplified.CurrentVersion=当前版本：%1
 chineseSimplified.NewVersion=新版本：%1
 chineseSimplified.RemoveUserData=是否删除应用程序的用户数据？
+chineseSimplified.KillSwitchUpgradeFailed=安装程序无法确认断网保护的防火墙规则。更新已停止。
 
 [Tasks]
 Name: "desktopicon"; Description: "{cm:CreateDesktopIcon}"; GroupDescription: "{cm:AdditionalIcons}"; Flags: checkedonce; Check: not IsUpgradeInstallation
 
 [Files]
-Source: "{{SOURCE_DIR}}\*"; DestDir: "{app}"; Excludes: "WinDivert64.sys"; Flags: ignoreversion recursesubdirs createallsubdirs
+Source: "{{SOURCE_DIR}}\FlClashXHelperService.exe"; DestDir: "{app}"; Flags: ignoreversion
+Source: "{{SOURCE_DIR}}\*"; DestDir: "{app}"; Excludes: "WinDivert64.sys,FlClashXHelperService.exe"; Flags: ignoreversion recursesubdirs createallsubdirs
 Source: "{{SOURCE_DIR}}\WinDivert64.sys"; DestDir: "{app}"; Flags: ignoreversion skipifsourcedoesntexist restartreplace uninsrestartdelete
 Source: "{{CLEAR_PROXY_SCRIPT}}"; Flags: dontcopy
 

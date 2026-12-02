@@ -10,6 +10,7 @@ const MAX_SID_SUBAUTHORITIES: usize = 15;
 pub enum ServiceCommand {
     Run { owner_sid: String },
     Install { owner_pid: u32 },
+    PrepareKillSwitchUpdate,
     Uninstall,
 }
 
@@ -31,6 +32,9 @@ pub fn service_command(args: impl IntoIterator<Item = OsString>) -> Result<Servi
             })
         }
         [command] if *command == OsStr::new("uninstall") => Ok(ServiceCommand::Uninstall),
+        [command] if *command == OsStr::new("kill-switch-prepare-update") => {
+            Ok(ServiceCommand::PrepareKillSwitchUpdate)
+        }
         [command, flag, pid]
             if *command == OsStr::new("install") && *flag == OsStr::new(OWNER_PID_FLAG) =>
         {
@@ -115,6 +119,10 @@ mod tests {
         assert_eq!(
             service_command(os(&["install", "--owner-pid", "4242"])).unwrap(),
             ServiceCommand::Install { owner_pid: 4242 }
+        );
+        assert_eq!(
+            service_command(os(&["kill-switch-prepare-update"])).unwrap(),
+            ServiceCommand::PrepareKillSwitchUpdate
         );
         assert_eq!(
             service_command(os(&["uninstall"])).unwrap(),

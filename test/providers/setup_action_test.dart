@@ -95,6 +95,8 @@ class TestCommonAction extends CommonAction {
 class TestSetupAction extends SetupAction {
   final List<bool> coreRunningCalls = [];
   final List<Completer<void>> pendingCoreCalls = [];
+  Completer<void>? killSwitchRefresh;
+  int killSwitchRefreshes = 0;
   int trafficResets = 0;
   int applyProfileCalls = 0;
   final List<bool> appliedForce = [];
@@ -159,6 +161,12 @@ class TestSetupAction extends SetupAction {
 
   int restarts = 0;
   bool restartAnswered = true;
+
+  @override
+  Future<void> refreshKillSwitchAfterStop() async {
+    killSwitchRefreshes++;
+    await killSwitchRefresh?.future;
+  }
 
   @override
   Future<bool> restartCoreRunning() async {
@@ -587,6 +595,36 @@ void main() {
   });
 
   group('running vpn options', () {
+    test(
+      'stopping waits for Kill Switch refresh after the listeners close',
+      () async {
+        markInitialized();
+        final setup = container.read(setupActionProvider.notifier);
+        await setup.setRunning(true);
+        expect(action.killSwitchRefreshes, 0);
+
+        action.blockCoreCalls = true;
+        final refresh = action.killSwitchRefresh = Completer<void>();
+        addTearDown(() {
+          if (!refresh.isCompleted) refresh.complete();
+        });
+        var stopped = false;
+        final stopping = setup
+            .setRunning(false)
+            .then((result) => stopped = result);
+        await pumpEventQueue();
+        expect(action.coreRunningCalls, [true, false]);
+        expect(action.killSwitchRefreshes, 0);
+        action.pendingCoreCalls.single.complete();
+        await pumpEventQueue();
+        expect(action.killSwitchRefreshes, 1);
+        expect(stopped, isFalse);
+
+        refresh.complete();
+        expect(await stopping, isTrue);
+      },
+    );
+
     test('a start keeps what the service starts with until a stop', () async {
       markInitialized();
       final setup = container.read(setupActionProvider.notifier);

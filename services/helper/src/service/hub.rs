@@ -863,6 +863,9 @@ pub(super) fn routes() -> impl Filter<Extract = (impl Reply,), Error = Infallibl
         .and_then(|settings| async move {
             kill_switch_response(kill_switch::set_settings(settings).await)
         });
+    let kill_switch_refresh = warp::path!("kill-switch" / "refresh")
+        .and(warp::post())
+        .and_then(|| async { kill_switch_response(kill_switch::refresh(true).await) });
 
     native_client
         .and(
@@ -871,13 +874,14 @@ pub(super) fn routes() -> impl Filter<Extract = (impl Reply,), Error = Infallibl
                 .or(api_stop)
                 .or(api_logs)
                 .or(kill_switch_status)
-                .or(kill_switch_update),
+                .or(kill_switch_update)
+                .or(kill_switch_refresh),
         )
         .recover(handle_rejection)
 }
 
-fn kill_switch_response(
-    result: anyhow::Result<kill_switch::Settings>,
+fn kill_switch_response<T: serde::Serialize>(
+    result: anyhow::Result<T>,
 ) -> Result<warp::reply::Response, Infallible> {
     Ok(match result {
         Ok(settings) => json_response(&settings, StatusCode::OK),
@@ -1202,6 +1206,24 @@ mod tests {
             .header("origin", "https://example.org")
             .json(&serde_json::json!({"enabled": false}))
             .reply(&serve)
+            .await;
+        assert_eq!(response.status(), StatusCode::FORBIDDEN);
+    }
+
+    #[tokio::test]
+    async fn kill_switch_refresh_requires_a_native_post() {
+        let route = routes();
+        let response = warp::test::request()
+            .method("GET")
+            .path("/kill-switch/refresh")
+            .reply(&route)
+            .await;
+        assert_eq!(response.status(), StatusCode::METHOD_NOT_ALLOWED);
+        let response = warp::test::request()
+            .method("POST")
+            .path("/kill-switch/refresh")
+            .header("origin", "https://example.org")
+            .reply(&route)
             .await;
         assert_eq!(response.status(), StatusCode::FORBIDDEN);
     }

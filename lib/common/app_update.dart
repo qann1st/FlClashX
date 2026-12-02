@@ -3,7 +3,6 @@ import 'dart:io';
 
 import 'package:crypto/crypto.dart';
 import 'package:dio/dio.dart';
-import 'package:fl_clash/common/constant.dart';
 import 'package:fl_clash/common/print.dart';
 import 'package:fl_clash/enum/enum.dart';
 import 'package:fl_clash/plugins/app.dart';
@@ -446,11 +445,7 @@ class AppUpdateService {
     );
     if (setup == null) return UpdateInstallResult.downloadFailed;
 
-    // The helper service holds the core executable open and the wizard's own
-    // `taskkill` only makes the service manager restart it through its failure
-    // actions, which is what the "file in use" prompt comes from. Stop it first:
-    // an elevated launcher waits for this process to exit, stops the service
-    // through the service manager, and only then opens the installer.
+    // Setup keeps the Helper running until it is ready to replace the files.
     final script = File(p.join(directory.path, 'FlClashX-update.ps1'));
     final log = File(p.join(directory.path, 'FlClashX-update.log'));
     await script.writeAsString(
@@ -461,7 +456,7 @@ class AppUpdateService {
       ),
       flush: true,
     );
-    commonPrint.log('update: stopping the helper service, then ${setup.path}');
+    commonPrint.log('update: opening ${setup.path} after the app exits');
     final elevate =
         'try { Start-Process -FilePath \'powershell.exe\' -Verb RunAs '
         '-WindowStyle Hidden -ArgumentList '
@@ -520,16 +515,13 @@ class AppUpdateService {
     }
   }
 
-  /// The elevated script that runs once this process has exited: it stops the
-  /// helper service through the service manager and only then opens the
-  /// installer, so the wizard never finds a locked core executable.
+  /// Opens Setup after the app exits. Setup owns the Helper stop and restart.
   @visibleForTesting
   static String buildWindowsUpdateLauncher({
     required int appPid,
     required String setupPath,
     required String logPath,
   }) {
-    const pipe = 'RUNNING|STOP_PENDING|START_PENDING';
     return '\$ErrorActionPreference = "Continue"\n'
         '\$log = ${_psQuote(logPath)}\n'
         'function Write-Log([string] \$text) {\n'
@@ -544,14 +536,6 @@ class AppUpdateService {
         '  Start-Sleep -Milliseconds 300\n'
         '}\n'
         'Write-Log "app exited"\n'
-        '& sc.exe stop "$appHelperService" | Out-Null\n'
-        '\$deadline = (Get-Date).AddSeconds(20)\n'
-        'while ((Get-Date) -lt \$deadline) {\n'
-        '  \$state = (& sc.exe query "$appHelperService" | Out-String)\n'
-        '  if (\$state -notmatch \'$pipe\') { break }\n'
-        '  Start-Sleep -Milliseconds 300\n'
-        '}\n'
-        'Write-Log "helper service stopped"\n'
         'Start-Process -FilePath ${_psQuote(setupPath)}\n'
         'Write-Log "installer started"\n'
         'Remove-Item -LiteralPath \$PSCommandPath -Force '

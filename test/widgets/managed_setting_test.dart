@@ -1,3 +1,5 @@
+import 'package:fl_clash/common/constant.dart';
+import 'package:fl_clash/common/system.dart';
 import 'package:fl_clash/core/controller.dart';
 import 'package:fl_clash/core/interface.dart';
 import 'package:fl_clash/enum/enum.dart';
@@ -6,6 +8,7 @@ import 'package:fl_clash/providers/providers.dart';
 import 'package:fl_clash/state.dart';
 import 'package:fl_clash/ui/context_menu.dart';
 import 'package:fl_clash/views/config/general.dart';
+import 'package:fl_clash/views/config/kill_switch.dart';
 import 'package:fl_clash/views/proxies/setting.dart';
 import 'package:fl_clash/views/theme.dart';
 import 'package:fl_clash/widgets/managed_setting.dart';
@@ -78,6 +81,15 @@ void main() {
   AppSettingProps setting() => container.read(appSettingProvider);
 
   Finder row() => find.widgetWithText(ListTile, 'Auto check for updates');
+
+  testWidgets('Kill Switch has space below the updates card', (tester) async {
+    await pumpGeneral(tester);
+    final killSwitch = find.byType(KillSwitchItem);
+    expect(
+      tester.getTopLeft(killSwitch).dy,
+      greaterThan(tester.getBottomLeft(row()).dy),
+    );
+  }, skip: safeModeBuild || !(system.hasHelperService || system.isMacOS));
 
   testWidgets('a managed row is dimmed and asks before it is taken over', (
     tester,

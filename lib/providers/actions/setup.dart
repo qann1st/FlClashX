@@ -320,6 +320,9 @@ class SetupAction extends _$SetupAction {
     ref.read(runningVpnOptionsProvider.notifier).value = running && answered
         ? vpnOptions
         : null;
+    if (!running && answered) {
+      await refreshKillSwitchAfterStop();
+    }
     return answered;
   }
 
@@ -418,6 +421,19 @@ class SetupAction extends _$SetupAction {
   @protected
   Future<bool> setCoreRunning(bool running) {
     return running ? _core.startListener() : _core.stopListener();
+  }
+
+  @protected
+  Future<void> refreshKillSwitchAfterStop() async {
+    if (!system.isWindows) return;
+    try {
+      await helperClient.refreshKillSwitch();
+    } catch (error) {
+      commonPrint.log(
+        'Kill Switch refresh after stop failed: $error',
+        logLevel: LogLevel.warning,
+      );
+    }
   }
 
   @protected

@@ -1,12 +1,17 @@
 use anyhow::{Context, Result};
 use std::collections::BTreeSet;
 use std::io;
-use std::net::IpAddr;
+use std::net::{IpAddr, Ipv4Addr, Ipv6Addr};
 use std::ptr::{null, null_mut};
 use windows_sys::core::GUID;
 use windows_sys::Win32::Foundation::{ERROR_FILE_NOT_FOUND, FWP_E_ALREADY_EXISTS, HANDLE};
 use windows_sys::Win32::NetworkManagement::{
-    IpHelper::IF_TYPE_PROP_VIRTUAL, WindowsFilteringPlatform::*,
+    Dns::{
+        DnsFree, DnsFreeRecordList, DnsQuery_W, DnsSectionAnswer, DNSREC_SECTION,
+        DNS_QUERY_BYPASS_CACHE, DNS_TYPE_A, DNS_TYPE_AAAA,
+    },
+    IpHelper::IF_TYPE_PROP_VIRTUAL,
+    WindowsFilteringPlatform::*,
 };
 use windows_sys::Win32::System::{Registry::*, Rpc::RPC_C_AUTHN_WINNT};
 
@@ -17,6 +22,47 @@ const VALUE: &str = "State";
 
 fn wide(value: &str) -> Vec<u16> {
     value.encode_utf16().chain([0]).collect()
+}
+
+pub(super) fn lookup_uncached(name: &str) -> Vec<IpAddr> {
+    let name = wide(name);
+    let mut addresses = Vec::new();
+    for kind in [DNS_TYPE_A, DNS_TYPE_AAAA] {
+        let mut records = null_mut();
+        // SAFETY: name is nul terminated. DNSAPI owns the list until DnsFree.
+        // A and AAAA records contain the same numeric data in either layout.
+        unsafe {
+            let status = DnsQuery_W(
+                name.as_ptr(),
+                kind,
+                DNS_QUERY_BYPASS_CACHE,
+                null_mut(),
+                &mut records,
+                null_mut(),
+            );
+            if status == 0 {
+                let mut next = records;
+                while let Some(record) = next.as_ref() {
+                    if record.Flags.DW & DNSREC_SECTION == DnsSectionAnswer as u32
+                        && record.wType == kind
+                    {
+                        if kind == DNS_TYPE_A {
+                            addresses
+                                .push(Ipv4Addr::from(record.Data.A.IpAddress.to_ne_bytes()).into());
+                        } else {
+                            addresses
+                                .push(Ipv6Addr::from(record.Data.AAAA.Ip6Address.IP6Byte).into());
+                        }
+                    }
+                    next = record.pNext;
+                }
+            }
+            if !records.is_null() {
+                DnsFree(records.cast(), DnsFreeRecordList);
+            }
+        }
+    }
+    addresses
 }
 
 fn checked(code: u32) -> Result<()> {

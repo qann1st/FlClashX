@@ -21,6 +21,7 @@ sha2 = "0.10.8"
 tokio-stream = { version = "0.1", default-features = false }
 windows-sys = { version = "0.52.0", features = [
     "Win32_Foundation",
+    "Win32_NetworkManagement_Dns",
     "Win32_NetworkManagement_IpHelper",
     "Win32_NetworkManagement_WindowsFilteringPlatform",
     "Win32_Security",

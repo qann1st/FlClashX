@@ -631,8 +631,11 @@ class GeneralView extends ConsumerWidget {
             title: appLocalizations.requestsAndUpdates,
             items: _requestItems(),
           ),
-          if (!safeModeBuild && (system.hasHelperService || system.isMacOS))
+          if (!safeModeBuild &&
+              (system.hasHelperService || system.isMacOS)) ...[
+            const ListSectionGap(),
             generateSection(items: const [KillSwitchItem()]),
+          ],
           if (!simple) ...[
             generateSection(
               title: appLocalizations.inbound,

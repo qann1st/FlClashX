@@ -99,7 +99,15 @@ impl State {
         }
     }
 
-    async fn resolve(&mut self) {
+    fn checked_blocked(&self) -> Result<BTreeSet<IpAddr>> {
+        let blocked = self.blocked();
+        if self.settings.enabled && blocked.is_empty() {
+            bail!("no real IP addresses resolved for the selected domains");
+        }
+        Ok(blocked)
+    }
+
+    async fn resolve(&mut self, bypass_cache: bool) {
         let domains = self.settings.selected_domains();
         self.addresses
             .retain(|name, _| domains.contains(name.as_str()));
@@ -114,12 +122,10 @@ impl State {
         for name in domains {
             let name = name.to_string();
             lookups.spawn(async move {
-                // A trailing dot keeps the resolver from appending a search suffix.
-                let result = tokio::net::lookup_host((format!("{name}."), 0)).await;
-                let addresses: BTreeSet<_> = result
+                let addresses: BTreeSet<_> = lookup_domain(format!("{name}."), bypass_cache)
+                    .await
                     .into_iter()
-                    .flatten()
-                    .map(|addr| addr.ip().to_canonical())
+                    .map(|addr| addr.to_canonical())
                     .filter(is_destination)
                     .take(64)
                     .collect();
@@ -154,18 +160,36 @@ impl State {
 
     fn commit(&self, previous: &State) -> Result<()> {
         if self.settings.enabled || previous.settings.enabled {
-            if let Err(error) = platform::apply(&self.blocked()) {
-                platform::apply(&previous.blocked())
+            if let Err(error) = platform::apply(&self.checked_blocked()?) {
+                platform::apply(&previous.checked_blocked()?)
                     .context("restore previous kill switch rules")?;
                 return Err(error);
             }
         }
         if let Err(error) = platform::write(&serde_json::to_vec(self)?) {
-            platform::apply(&previous.blocked()).context("restore previous kill switch rules")?;
+            platform::apply(&previous.checked_blocked()?)
+                .context("restore previous kill switch rules")?;
             return Err(error);
         }
         Ok(())
     }
+}
+
+async fn lookup_domain(name: String, bypass_cache: bool) -> Vec<IpAddr> {
+    #[cfg(windows)]
+    if bypass_cache {
+        return tokio::task::spawn_blocking(move || platform::lookup_uncached(&name))
+            .await
+            .unwrap_or_default();
+    }
+    let _ = bypass_cache;
+    // The trailing dot keeps the resolver from appending a search suffix.
+    tokio::net::lookup_host((name, 0))
+        .await
+        .into_iter()
+        .flatten()
+        .map(|addr| addr.ip())
+        .collect()
 }
 
 fn is_destination(addr: &IpAddr) -> bool {
@@ -194,7 +218,7 @@ pub(super) async fn set_settings(mut settings: Settings) -> Result<Settings> {
         settings,
         addresses: old.addresses.clone(),
     };
-    next.resolve().await;
+    next.resolve(false).await;
     if next.settings.enabled && next.settings.custom {
         if let Some(name) = next
             .settings
@@ -205,9 +229,6 @@ pub(super) async fn set_settings(mut settings: Settings) -> Result<Settings> {
             bail!("no real IP addresses resolved for {name}");
         }
     }
-    if next.settings.enabled && next.blocked().is_empty() {
-        bail!("no real IP addresses resolved for the selected domains");
-    }
     next.commit(&old)?;
     Ok(next.settings)
 }
@@ -215,12 +236,12 @@ pub(super) async fn set_settings(mut settings: Settings) -> Result<Settings> {
 pub(super) fn restore() -> Result<()> {
     let saved = State::read()?;
     if saved.settings.enabled {
-        platform::apply(&saved.blocked())?;
+        platform::apply(&saved.checked_blocked()?)?;
     }
     Ok(())
 }
 
-pub(super) async fn refresh() -> Result<()> {
+pub(super) async fn refresh(bypass_cache: bool) -> Result<()> {
     let _guard = UPDATE.lock().await;
     let old = State::read()?;
     if old.settings.enabled {
@@ -228,7 +249,7 @@ pub(super) async fn refresh() -> Result<()> {
             settings: old.settings.clone(),
             addresses: old.addresses.clone(),
         };
-        next.resolve().await;
+        next.resolve(bypass_cache).await;
         next.commit(&old)?;
     }
     Ok(())
@@ -256,7 +277,7 @@ async fn maintain() {
     let mut tick = tokio::time::interval(Duration::from_secs(60));
     loop {
         tick.tick().await;
-        if let Err(error) = refresh().await {
+        if let Err(error) = refresh(false).await {
             super::hub::log_message(format!("Kill Switch refresh: {error:#}"));
         }
     }
@@ -291,6 +312,19 @@ fn write_file(path: &str, data: &[u8]) -> Result<()> {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn an_enabled_policy_without_addresses_must_not_clear_the_firewall() {
+        let state = State {
+            settings: Settings {
+                enabled: true,
+                ..Settings::default()
+            },
+            ..State::default()
+        };
+        assert!(state.checked_blocked().is_err());
+        assert!(State::default().checked_blocked().unwrap().is_empty());
+    }
 
     #[test]
     fn validates_custom_names_and_includes_provider_endpoints() {
