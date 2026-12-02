@@ -15,8 +15,12 @@ dependencies:
   - libayatana-appindicator3-1
   - libsecret-1-0
 
-# The Helper unit is written on demand by the app, not at install time, so only
-# its teardown belongs here; the binary is already gone when postrm runs.
+# dpkg keeps the ownership of directories from older packages on upgrade.
+postinstall_scripts:
+  - 'case "${1:-}" in configure) ;; *) exit 0 ;; esac'
+  - 'chown -hR root:root /opt/FlClashX'
+
+# The Helper unit is written on demand by the app and removed on uninstall.
 postuninstall_scripts:
   - 'case "${1:-}" in remove|purge) ;; *) exit 0 ;; esac'
   - 'systemctl disable --now flclashx-helper.service >/dev/null 2>&1 || true'

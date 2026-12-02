@@ -792,6 +792,13 @@ Future<void> _packageDeb(_Build build, String bundle) async {
       '',
     ].join('\n'),
   );
+  final postinst = _scripts(config, 'postinstall_scripts');
+  if (postinst.isNotEmpty) {
+    _writeExecutable(
+      p.join(root, 'DEBIAN', 'postinst'),
+      ['#!/bin/sh', 'set -e', ...postinst, ''].join('\n'),
+    );
+  }
   final postrm = _scripts(config, 'postuninstall_scripts');
   if (postrm.isNotEmpty) {
     _writeExecutable(

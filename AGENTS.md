@@ -1,8 +1,8 @@
 # AGENTS.md — what this fork owns and what must not break
 
-FlClashX is a fork of `pluralplay/FlClashX` (which in turn forks
-`chen08209/FlClash`), a Flutter client for mihomo on Android, Windows, Linux
-and macOS. Releases are cut from tags (`v*`), built by `.github/workflows/build.yaml`,
+FlClashX is a fork of `flclashx/FlClashX` (formerly `pluralplay/FlClashX`),
+itself a fork of `chen08209/FlClash`, a Flutter client for mihomo on Android,
+Windows, Linux and macOS. Releases are cut from tags (`v*`), built by `.github/workflows/build.yaml`,
 and published as GitHub releases. This file is for the next agent or maintainer:
 it lists the parts that are **not** plain upstream and the rules that keep them
 working across upstream merges.
@@ -139,20 +139,23 @@ starts compiling `transport/zapret`, the `-modfile` split is broken.
   screen and Doze changes, including when Flutter is closed. Keep Android's
   mode tied to the device state and desktop's mode tied to window visibility.
 
-## 9. Upstream merge playbook (pluralplay/FlClashX)
+## 9. Upstream merge playbook (flclashx/FlClashX)
 
-The app's upstream is `pluralplay/FlClashX`; active development lives on
-`upstream/0.5.0-dev`, and that branch is **rewritten**, so a plain
-`git merge upstream/0.5.0-dev` drags in an unrelated history.
+The app's upstream is `flclashx/FlClashX`; active development lives on
+`upstream/dev`. Its history has been rewritten before, so apply the upstream
+delta instead of merging the development branch.
 
 What worked (and must be repeated):
 
-1. Pick the tag the fork last adopted (e.g. `v0.5.0-pre.2`).
-2. Compute the upstream delta and apply it three-way, excluding the files this
+1. Identify the upstream commit the fork last adopted.
+2. Fetch the target release tag under `refs/remotes/upstream/release/` because
+   the fork can have its own tag with the same name. Compute the upstream
+   delta and apply it three-way, excluding the files this
    fork owns:
 
    ```bash
-   git diff --binary <last-adopted-tag>..upstream/0.5.0-dev > /tmp/upstream.patch
+   git fetch --no-tags upstream refs/tags/<tag>:refs/remotes/upstream/release/<tag>
+   git diff --binary <last-adopted-upstream-commit>..upstream/release/<tag> > /tmp/upstream.patch
    # drop the paths listed below, then:
    git apply --3way --index --whitespace=nowarn /tmp/upstream.patch
    ```

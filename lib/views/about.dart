@@ -26,7 +26,7 @@ const _forkAuthors = [
   ),
 ];
 
-const _upstreamRepository = 'pluralplay/FlClashX';
+const _upstreamRepository = 'flclashx/FlClashX';
 const _coreRepository = 'legiz-ru/Prizrak-Core';
 
 /// The running core's version when it answers, else the one this build was
