@@ -1,5 +1,15 @@
 # Changelog
 
+## v0.6.11 (2026-12-02)
+
+**Features**
+
+- **upstream** Adopt v0.5.10 (0d5b603)
+
+**Bug Fixes**
+
+- **windows** Keep Kill Switch active when VPN stops or updates (a7b3af2)
+
 ## v0.6.10 (2026-12-02)
 
 **Features**

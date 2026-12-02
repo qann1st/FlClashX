@@ -2,6 +2,34 @@
   "schemaVersion": 2,
   "versions": [
     {
+      "version": "0.6.11",
+      "tag": "v0.6.11",
+      "date": "2026-12-02",
+      "prerelease": false,
+      "groups": [
+        {
+          "type": "feat",
+          "entries": [
+            {
+              "id": "0d5b603",
+              "scope": "upstream",
+              "text": "Adopt v0.5.10"
+            }
+          ]
+        },
+        {
+          "type": "fix",
+          "entries": [
+            {
+              "id": "a7b3af2",
+              "scope": "windows",
+              "text": "Keep Kill Switch active when VPN stops or updates"
+            }
+          ]
+        }
+      ]
+    },
+    {
       "version": "0.6.10",
       "tag": "v0.6.10",
       "date": "2026-12-02",
