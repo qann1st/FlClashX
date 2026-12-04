@@ -2,9 +2,9 @@
   "schemaVersion": 2,
   "versions": [
     {
-      "version": "0.6.11",
-      "tag": "v0.6.11",
-      "date": "2026-12-02",
+      "version": "0.6.12",
+      "tag": "v0.6.12",
+      "date": "2026-12-04",
       "prerelease": false,
       "groups": [
         {
@@ -20,6 +20,16 @@
         {
           "type": "fix",
           "entries": [
+            {
+              "id": "e047285",
+              "scope": "windows",
+              "text": "Collect temporary core allocations earlier"
+            },
+            {
+              "id": "894da33",
+              "scope": "windows",
+              "text": "Include Zapret2 workers in memory usage"
+            },
             {
               "id": "a7b3af2",
               "scope": "windows",

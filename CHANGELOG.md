@@ -1,6 +1,6 @@
 # Changelog
 
-## v0.6.11 (2026-12-02)
+## v0.6.12 (2026-12-04)
 
 **Features**
 
@@ -8,6 +8,8 @@
 
 **Bug Fixes**
 
+- **windows** Collect temporary core allocations earlier (e047285)
+- **windows** Include Zapret2 workers in memory usage (894da33)
 - **windows** Keep Kill Switch active when VPN stops or updates (a7b3af2)
 
 ## v0.6.10 (2026-12-02)
