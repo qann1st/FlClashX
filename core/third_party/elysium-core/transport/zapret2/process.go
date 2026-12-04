@@ -6,7 +6,10 @@ import (
 	"fmt"
 	"os"
 	"os/exec"
+	"sync"
 	"time"
+
+	"github.com/metacubex/mihomo/component/memory"
 )
 
 type workerProcess struct {
@@ -19,6 +22,20 @@ type workerProcess struct {
 }
 
 const workerStartupTimeout = 10 * time.Second
+
+var workerProcesses sync.Map // *workerProcess -> PID
+
+// WorkerRSS returns the combined working set of the running Zapret2 workers in bytes.
+func WorkerRSS() uint64 {
+	var total uint64
+	workerProcesses.Range(func(_, pid any) bool {
+		if stats, err := memory.GetMemoryInfo(pid.(int32)); err == nil {
+			total += stats.RSS
+		}
+		return true
+	})
+	return total
+}
 
 func startWorker(command *exec.Cmd, config settings, timeout time.Duration) (*workerProcess, error) {
 	args, err := json.Marshal(config)
@@ -46,8 +63,10 @@ func startWorker(command *exec.Cmd, config settings, timeout time.Duration) (*wo
 	_ = childInput.Close()
 	_ = childOutput.Close()
 	p := &workerProcess{command: command, input: input, output: output, done: make(chan struct{}), slot: make(chan struct{}, 1)}
+	workerProcesses.Store(p, int32(command.Process.Pid))
 	go func() {
 		p.waitErr = command.Wait()
+		workerProcesses.Delete(p)
 		_ = input.Close()
 		close(p.done)
 	}()

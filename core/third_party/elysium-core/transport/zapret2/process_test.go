@@ -43,6 +43,9 @@ func TestWorkerProcess(t *testing.T) {
 		t.Fatal(err)
 	}
 	defer p.stop()
+	if got := WorkerRSS(); got == 0 {
+		t.Fatal("running worker is missing from memory stats")
+	}
 
 	var wg sync.WaitGroup
 	for _, profile := range []struct {
@@ -69,6 +72,9 @@ func TestWorkerProcess(t *testing.T) {
 	case <-p.done:
 	case <-time.After(5 * time.Second):
 		t.Fatal("worker did not exit")
+	}
+	if got := WorkerRSS(); got != 0 {
+		t.Fatalf("exited worker still contributes %d bytes", got)
 	}
 	if _, err := p.process([]byte{1}, true); err == nil {
 		t.Fatal("dead worker accepted request")

@@ -188,7 +188,7 @@ func handleGetMemoryStats() MemoryStats {
 	var stats runtime.MemStats
 	runtime.ReadMemStats(&stats)
 	return MemoryStats{
-		Rss:          statistic.DefaultManager.Memory(),
+		Rss:          statistic.DefaultManager.Memory() + zapret2WorkerRSS(),
 		HeapInuse:    stats.HeapInuse,
 		HeapIdle:     stats.HeapIdle - stats.HeapReleased,
 		StackInuse:   stats.StackInuse,
