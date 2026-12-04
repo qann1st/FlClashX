@@ -25,6 +25,24 @@ func TestTheCollectorRunsOnlyAgainstTheMemoryLimit(t *testing.T) {
 	}
 }
 
+func TestTuneGCWindowsKeepsHeapGrowthTrigger(t *testing.T) {
+	const percent = 100
+	previousPercent := debug.SetGCPercent(percent)
+	previousLimit := debug.SetMemoryLimit(-1)
+	t.Cleanup(func() {
+		debug.SetGCPercent(previousPercent)
+		debug.SetMemoryLimit(previousLimit)
+	})
+
+	tuneGC("windows")
+	if got := debug.SetGCPercent(percent); got != percent {
+		t.Errorf("GOGC = %d, want %d", got, percent)
+	}
+	if got := debug.SetMemoryLimit(-1); got != gcMemoryLimitDesktop {
+		t.Errorf("memory limit = %d, want %d", got, gcMemoryLimitDesktop)
+	}
+}
+
 func TestTuneGCPreservesAndroidRuntimeSettings(t *testing.T) {
 	const percent = 100
 	const limit = 384 << 20

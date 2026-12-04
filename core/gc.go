@@ -19,7 +19,10 @@ func tuneGC(goos string) {
 	if goos == "ios" {
 		limit = gcMemoryLimitIOS
 	}
-	debug.SetGCPercent(-1)
+	// Keep the heap growth trigger on Windows for both the core and its workers.
+	if goos != "windows" {
+		debug.SetGCPercent(-1)
+	}
 	debug.SetMemoryLimit(limit)
 }
 
