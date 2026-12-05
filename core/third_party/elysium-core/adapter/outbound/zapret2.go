@@ -26,6 +26,12 @@ type Zapret2 struct {
 	engine *zapret2.Engine
 }
 
+// Zapret2WorkerRSS exposes worker memory through a package shared by both core
+// variants, so gomobile can resolve imports without the Zapret2 transport.
+func Zapret2WorkerRSS() uint64 {
+	return zapret2.WorkerRSS()
+}
+
 func NewZapret2(option Zapret2Option) (*Zapret2, error) {
 	switch {
 	case option.Name == "":
