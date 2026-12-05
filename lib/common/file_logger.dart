@@ -114,7 +114,7 @@ class FileLogger {
     return archivePath;
   }
 
-  static const _archivePrefix = '${appName}_logs_';
+  static const _archivePrefix = '${legacyAppName}_logs_';
 
   Future<String> _freshArchivePath(String directory, DateTime now) async {
     final time = [
@@ -182,8 +182,8 @@ class FileLogger {
     _day = day;
     for (var index = 0; ; index++) {
       final name = index == 0
-          ? '${appName}_$day.log'
-          : '${appName}_${day}_$index.log';
+          ? '${legacyAppName}_$day.log'
+          : '${legacyAppName}_${day}_$index.log';
       final file = File(join(directory, name));
       final size = await file.exists() ? await file.length() : 0;
       if (size + incoming <= maxFileBytes || size == 0) {

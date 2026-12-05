@@ -1,6 +1,9 @@
 #include "include/window/window_plugin.h"
 
 #include <gtk/gtk.h>
+#ifdef GDK_WINDOWING_WAYLAND
+#include <gdk/gdkwayland.h>
+#endif
 #ifdef GDK_WINDOWING_X11
 #include <gdk/gdkx.h>
 #endif
@@ -528,9 +531,29 @@ static void on_window_hide(GtkWidget*, gpointer data) {
   window_plugin_emit_event(WINDOW_PLUGIN(data), "hide");
 }
 
-static gboolean on_window_map_event(GtkWidget*, GdkEvent*,
+#ifdef GDK_WINDOWING_WAYLAND
+static void queue_view_resize(GtkWidget* widget, gpointer) {
+  gtk_widget_queue_resize(widget);
+  if (GTK_IS_CONTAINER(widget)) {
+    gtk_container_forall(GTK_CONTAINER(widget), queue_view_resize, nullptr);
+  }
+}
+#endif
+
+static gboolean on_window_map_event(GtkWidget* window, GdkEvent*,
                                     gpointer data) {
-  window_geometry_on_map_event(WINDOW_PLUGIN(data));
+  WindowPlugin* self = WINDOW_PLUGIN(data);
+  window_geometry_on_map_event(self);
+#ifdef GDK_WINDOWING_WAYLAND
+  // GTK recreates the Wayland surface on show. Flutter 3.50 needs a new
+  // allocation of its view and renderer after the new surface has mapped.
+  if (GDK_IS_WAYLAND_WINDOW(gtk_widget_get_window(window))) {
+    FlView* view = fl_plugin_registrar_get_view(self->registrar);
+    if (view != nullptr) {
+      queue_view_resize(GTK_WIDGET(view), nullptr);
+    }
+  }
+#endif
   return FALSE;
 }
 

@@ -8,7 +8,7 @@ extension PackageInfoExtension on PackageInfo {
   String get displayVersion =>
       appVersionDefine.isNotEmpty ? appVersionDefine : version;
 
-  /// `FlClashX/v<app> core/Prizrak-Core/v<core> Platform/<os>`; the core token
+  /// `ElyClash/v<app> core/<core name>/v<core> Platform/<os>`; the core token
   /// is left out until a version is known. Android TV identifies as
   /// `androidtv`, which still matches panel rules for Android.
   String uaWith(String coreVersion, {bool tv = false}) => [

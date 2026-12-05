@@ -181,22 +181,21 @@ class App {
     return methodChannel.invokeMethod<bool>('openAppSettings');
   }
 
-  /// Hands a downloaded APK to the system installer. The user allows installs
-  /// from this app the first time, after which the update installs directly.
-  Future<bool> installApk(String path) async {
-    if (!Platform.isAndroid) return false;
-    try {
-      return await methodChannel.invokeMethod<bool>('installApk', {
-            'path': path,
-          }) ??
-          false;
-    } catch (error) {
-      commonPrint.log(
-        'installApk failed: ${compactError(error)}',
-        logLevel: LogLevel.warning,
-      );
-      return false;
-    }
+  Future<int?> enqueueUpdate(String url, String? sha256) {
+    return methodChannel.invokeMethod<int>('enqueueUpdate', {
+      'url': url,
+      'sha256': sha256,
+    });
+  }
+
+  Future<Map<String, Object?>?> updateProgress(int id) {
+    return methodChannel.invokeMapMethod<String, Object?>('updateProgress', {
+      'id': id,
+    });
+  }
+
+  Future<bool> offerLocalUpdate() async {
+    return await methodChannel.invokeMethod<bool>('offerLocalUpdate') ?? false;
   }
 
   Future<bool?> openVpnSettings() async {

@@ -7,9 +7,9 @@ pkgrel=1
 # The release the .deb files come from; the publish workflow rewrites this line
 # so the package can follow either a stable tag or a vX.Y.Z-pre.N one.
 _tag="v${pkgver}"
-pkgdesc="Elysium-Core build of FlClashX | A multi-platform proxy client based on ClashMeta, simple and easy to use, open-source and ad-free."
+pkgdesc="ElyClash with Elysium-Core | A multi-platform proxy client based on ClashMeta, simple and easy to use, open-source and ad-free."
 arch=('aarch64' 'x86_64')
-url="https://github.com/qann1st/FlClashX"
+url="https://github.com/elysiumorg/ElyClash"
 license=('GPL-3.0')
 conflicts=("${pkgname%-git}" "flclashx-bin" "flclashx-git" "flclash-bin" "flclash" "flclashx")
 provides=("${pkgname%-git}=${pkgver}")
@@ -26,7 +26,7 @@ prepare() {
     # The .deb carries an absolute Exec into /opt; point it at the packaged
     # wrapper instead.
     sed -i -e "
-      s|^Exec=.*|Exec=${pkgname%-git}|
+      s|^Exec=.*|Exec=${pkgname%-git} %u|
       s|^Icon=.*|Icon=${pkgname%-git}|
       s|^Categories=.*|Categories=Network;|
     " "${srcdir}/usr/share/applications/com.follow.clashx.desktop"

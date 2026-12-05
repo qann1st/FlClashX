@@ -33,7 +33,7 @@ class ServiceConfigTest {
     fun `notification params default to the app name and stop label`() {
         val defaults = NotificationParams()
 
-        assertEquals("FlClashX", defaults.title)
+        assertEquals("ElyClash", defaults.title)
         assertEquals("STOP", defaults.stopText)
         assertEquals(true, defaults.showStopAction)
     }

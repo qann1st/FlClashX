@@ -4,27 +4,17 @@
 
 </div>
 
-## FlClashX
+<p align="center"><img src="assets/images/icon.png" alt="ElyClash" width="128" height="128"></p>
 
-[![Downloads](https://img.shields.io/github/downloads/flclashx/FlClashX/total?style=flat-square&logo=github)](https://github.com/flclashx/FlClashX/releases/)
-[![Last Version](https://img.shields.io/github/release/flclashx/FlClashX/all.svg?style=flat-square)](https://github.com/flclashx/FlClashX/releases/)
-[![License](https://img.shields.io/github/license/flclashx/FlClashX?style=flat-square)](LICENSE)
+# ElyClash
+
+[![Downloads](https://img.shields.io/github/downloads/elysiumorg/ElyClash/total?style=flat-square&logo=github)](https://github.com/elysiumorg/ElyClash/releases/)
+[![Last Version](https://img.shields.io/github/release/elysiumorg/ElyClash/all.svg?style=flat-square)](https://github.com/elysiumorg/ElyClash/releases/)
+[![License](https://img.shields.io/github/license/elysiumorg/ElyClash?style=flat-square)](LICENSE)
 
 [![Channel](https://img.shields.io/badge/Telegram-Chat-blue?style=flat-square&logo=telegram)](https://t.me/FlClashX)
 
-基于 Mihomo 的多平台代理客户端 [FlClash](https://github.com/chen08209/FlClash) 的分支，简单易用、开源、无广告。为 VPN 服务商而做：订阅通过面板的响应头控制应用的外观和设置。
-
-桌面端：
-
-<p style="text-align: center;">
-    <img alt="desktop" src="snapshots/desktop.gif">
-</p>
-
-移动端：
-
-<p style="text-align: center;">
-    <img alt="mobile" src="snapshots/mobile.gif">
-</p>
+基于 Mihomo 的多平台代理客户端 [FlClash](https://github.com/chen08209/FlClash) 的分支。ElyClash 延续了 FlClashX 项目，开源、无广告。旧名称的版本仍可在同一发布页面下载。为 VPN 服务商而做：订阅通过面板的响应头控制应用的外观和设置。
 
 ## 功能
 
@@ -52,7 +42,7 @@
 
 🎯 **访问控制：** 「智能选择」让已安装的俄罗斯应用绕过 VPN，其他应用则走 VPN。配置中的 `tun.include-package` 和 `tun.exclude-package` 始终生效，并优先于手动选择的应用。
 
-🔗 **`flclashx://install-config` 链接** 无需确认即可直接添加配置，应用会给出提示。
+🔗 **`elyclash://install-config` 链接** 无需确认即可直接添加配置，应用会给出提示。
 
 📺 **Android TV：** 「从剪贴板添加配置」按钮、配置选择器、通过二维码从手机发送配置。
 
@@ -84,10 +74,10 @@
 
 ## 使用
 
-**通过链接导入配置。** 打开下面这种链接会立即把订阅添加到 FlClashX，无需确认。`clash://`、`clashmeta://`、`flclash://` 和 `clashx://` 协议的工作方式相同。
+**通过链接导入配置。** 打开下面这种链接会立即把订阅添加到 ElyClash，无需确认。`clash://`、`clashmeta://`、`flclash://`、`flclashx://` 和 `clashx://` 协议也受支持。
 
 ```text
-flclashx://install-config?url=<URL 编码后的订阅链接>
+elyclash://install-config?url=<URL 编码后的订阅链接>
 ```
 
 **在 Android 上自动化。** Tasker、MacroDroid 及类似应用可以通过以下 action 启动 activity 来启动、停止或切换 VPN：
@@ -115,7 +105,7 @@ sudo dnf install libayatana-appindicator-gtk3     # Fedora
 
 ## 下载
 
-安装包发布在 [GitHub Releases](https://github.com/flclashx/FlClashX/releases)。
+安装包发布在 [GitHub Releases](https://github.com/elysiumorg/ElyClash/releases)。
 
 | 平台 | 安装包 |
 | --- | --- |
@@ -124,15 +114,15 @@ sudo dnf install libayatana-appindicator-gtk3     # Fedora
 | macOS 12 及更高版本 | 适用于 Apple Silicon 和 Intel 的 DMG |
 | Linux | `.deb`、`.rpm` 和 AppImage，支持 x64 和 ARM64；AUR 上有 `flclashx-bin` 和 `flclashx-git` |
 
-<a href="https://github.com/flclashx/FlClashX/releases"><img alt="Get it on GitHub" src="snapshots/get-it-on-github.svg" width="200px"/></a>
+<a href="https://github.com/elysiumorg/ElyClash/releases"><img alt="Get it on GitHub" src="snapshots/get-it-on-github.svg" width="200px"/></a>
 
 ## 从源码构建
 
 需要 [Flutter](https://docs.flutter.dev/get-started/install) 3.47（发布版本使用 3.47.6）、[Go](https://go.dev/dl/) 1.27，以及通过 rustup 安装的 [Rust](https://rustup.rs/)。除 Android 外，每个平台都要在各自的系统上构建；Android 可以在任何系统上构建。
 
 ```bash
-git clone https://github.com/flclashx/FlClashX.git
-cd FlClashX
+git clone https://github.com/elysiumorg/ElyClash.git
+cd ElyClash
 flutter pub get
 dart setup.dart android   # 或 windows、macos、linux
 ```

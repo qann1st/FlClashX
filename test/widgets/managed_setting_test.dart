@@ -7,6 +7,7 @@ import 'package:fl_clash/models/models.dart';
 import 'package:fl_clash/providers/providers.dart';
 import 'package:fl_clash/state.dart';
 import 'package:fl_clash/ui/context_menu.dart';
+import 'package:fl_clash/ui/frosted_surface.dart';
 import 'package:fl_clash/views/config/general.dart';
 import 'package:fl_clash/views/config/kill_switch.dart';
 import 'package:fl_clash/views/proxies/setting.dart';
@@ -88,6 +89,25 @@ void main() {
     expect(
       tester.getTopLeft(killSwitch).dy,
       greaterThan(tester.getBottomLeft(row()).dy),
+    );
+  }, skip: safeModeBuild || !(system.hasHelperService || system.isMacOS));
+
+  testWidgets('simple mode groups Kill Switch with startup settings', (
+    tester,
+  ) async {
+    await pumpGeneral(
+      tester,
+      profile.copyWith(providerHeaders: {'flclashx-special': 'simple'}),
+    );
+    final startupCard = find
+        .ancestor(
+          of: find.widgetWithText(ListTile, 'Auto run'),
+          matching: find.byType(FrostedGroup),
+        )
+        .first;
+    expect(
+      find.descendant(of: startupCard, matching: find.byType(KillSwitchItem)),
+      findsOneWidget,
     );
   }, skip: safeModeBuild || !(system.hasHelperService || system.isMacOS));
 

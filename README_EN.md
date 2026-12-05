@@ -4,27 +4,17 @@
 
 </div>
 
-## FlClashX
+<p align="center"><img src="assets/images/icon.png" alt="ElyClash" width="128" height="128"></p>
 
-[![Downloads](https://img.shields.io/github/downloads/flclashx/FlClashX/total?style=flat-square&logo=github)](https://github.com/flclashx/FlClashX/releases/)
-[![Last Version](https://img.shields.io/github/release/flclashx/FlClashX/all.svg?style=flat-square)](https://github.com/flclashx/FlClashX/releases/)
-[![License](https://img.shields.io/github/license/flclashx/FlClashX?style=flat-square)](LICENSE)
+# ElyClash
+
+[![Downloads](https://img.shields.io/github/downloads/elysiumorg/ElyClash/total?style=flat-square&logo=github)](https://github.com/elysiumorg/ElyClash/releases/)
+[![Last Version](https://img.shields.io/github/release/elysiumorg/ElyClash/all.svg?style=flat-square)](https://github.com/elysiumorg/ElyClash/releases/)
+[![License](https://img.shields.io/github/license/elysiumorg/ElyClash?style=flat-square)](LICENSE)
 
 [![Channel](https://img.shields.io/badge/Telegram-Chat-blue?style=flat-square&logo=telegram)](https://t.me/FlClashX)
 
-A fork of the multi-platform proxy client FlClash based on Mihomo, simple and easy to use, open source and ad-free.
-
-on Desktop:
-
-<p style="text-align: center;">
-    <img alt="desktop" src="snapshots/desktop.gif">
-</p>
-
-on Mobile:
-
-<p style="text-align: center;">
-    <img alt="mobile" src="snapshots/mobile.gif">
-</p>
+ElyClash is a free, open-source proxy client based on mihomo and a continuation of FlClashX. Published builds under the old name use the same release page.
 
 ## Added Functionality
 
@@ -60,12 +50,14 @@ on Mobile:
 
 ### Subscription headers
 
+To import a subscription from a browser, open `elyclash://install-config?url=<URL-encoded subscription URL>`. The `clash://`, `clashmeta://`, `flclash://`, `flclashx://`, and `clashx://` schemes also work.
+
 The app reads the HTTP headers of the response that serves the subscription and keeps them on the profile. Headers are re-read on every subscription update; those that change app settings are re-applied on every update of the active profile and when switching to it. Whatever a header does not name stays as the user set it. Header names are case-insensitive. Full description with examples (Russian): [docs/panel-headers.md](docs/panel-headers.md), `flclashx-*` only: [docs/flclashx-headers.md](docs/flclashx-headers.md).
 
 <details>
 <summary><strong>What the app sends</strong></summary>
 
-Every subscription download goes with `User-Agent: FlClashX/v<version> core/<core>/v<core version> Platform/<os>`, where `<core>` is `Elysium-Core` on Windows and `Prizrak-Core` elsewhere, e.g. `FlClashX/v0.6.8 core/Elysium-Core/v1.19.34-r6 Platform/windows` on Windows x64 or `FlClashX/v0.6.8 core/Prizrak-Core/v1.19.34-r4 Platform/android` on Android.
+Every subscription download goes with `User-Agent: ElyClash/v<version> core/<core>/v<core version> Platform/<os>`, where `<core>` is `Elysium-Core` on Windows and `Prizrak-Core` elsewhere, e.g. `ElyClash/v0.6.11 core/Elysium-Core/v1.19.34-r7 Platform/windows` on Windows x64 or `ElyClash/v0.6.11 core/Prizrak-Core/v1.19.34-r4 Platform/android` on Android.
 
 When "Send HWID" is on for the profile (on by default), these are added:
 
@@ -430,12 +422,12 @@ The following actions are supported:
 
  com.follow.clashx.action.STOP
 
- com.follow.clashx.action.CHANGE
+ com.follow.clashx.action.TOGGLE
 ```
 
 ## Download
 
-<a href="https://github.com/flclashx/FlClashX/releases"><img alt="Get it on GitHub" src="snapshots/get-it-on-github.svg" width="200px"/></a>
+<a href="https://github.com/elysiumorg/ElyClash/releases"><img alt="Get it on GitHub" src="snapshots/get-it-on-github.svg" width="200px"/></a>
 
 ## Star
 

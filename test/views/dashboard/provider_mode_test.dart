@@ -18,6 +18,7 @@ import 'package:fl_clash/views/dashboard/wide.dart';
 import 'package:fl_clash/views/dashboard/widgets/widgets.dart';
 import 'package:fl_clash/widgets/widgets.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:flutter_svg/flutter_svg.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -259,7 +260,7 @@ void main() {
     expect(find.text('Amsterdam', findRichText: true), findsOneWidget);
   });
 
-  testWidgets('the app icon stands in until the logo is on disk', (
+  testWidgets('never substitutes the app icon for a missing provider logo', (
     tester,
   ) async {
     setUp_(
@@ -273,8 +274,25 @@ void main() {
     expect(find.byWidgetPredicate(fromFile), findsNothing);
     expect(
       find.image(const AssetImage('assets/images/icon.png')),
-      findsWidgets,
+      findsNothing,
     );
+  });
+
+  testWidgets('an SVG logo with a query is read as SVG', (tester) async {
+    setUp_(
+      profiles: [
+        _profile(
+          headers: const {
+            'flclashx-servicelogo': 'https://assets.example.com/logo.svg?v=2',
+          },
+        ),
+      ],
+      groups: logoGroups(),
+      logoPath: File('assets/images/services/github.svg').absolute.path,
+    );
+    await pump(tester, child: const Scaffold(body: ProviderHeader()));
+
+    expect(find.byType(SvgPicture), findsOneWidget);
   });
 
   testWidgets('a flag in the node description stands in for one in its name', (

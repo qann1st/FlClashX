@@ -2,9 +2,17 @@ import 'dart:io';
 
 import 'package:win32_registry/win32_registry.dart';
 
+import 'constant.dart';
 import 'print.dart';
 
-const protocolSchemes = ['clash', 'clashmeta', 'flclash', 'flclashx', 'clashx'];
+const protocolSchemes = [
+  'clash',
+  'clashmeta',
+  'flclash',
+  'flclashx',
+  'clashx',
+  'elyclash',
+];
 
 class ProtocolRegistrationPlan {
   final String scheme;
@@ -52,7 +60,7 @@ class LinuxProtocolRegistrationPlan {
   String get desktopEntry => [
     '[Desktop Entry]',
     'Type=Application',
-    'Name=FlClash',
+    'Name=$appName',
     'NoDisplay=true',
     'Exec=$exec',
     'MimeType=${mimeTypes.join(';')};',

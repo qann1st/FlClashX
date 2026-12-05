@@ -10,6 +10,7 @@ import io.flutter.embedding.engine.FlutterEngine
 
 class MainActivity : FlutterActivity() {
     private val highRefreshRate by lazy { HighRefreshRate(this) }
+    private val appPlugin = AppPlugin()
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -24,14 +25,20 @@ class MainActivity : FlutterActivity() {
         highRefreshRate.pin()
     }
 
+    override fun onPostResume() {
+        super.onPostResume()
+        UpdateDownload.resume(applicationContext, appPlugin::installApk)
+    }
+
     override fun onPause() {
+        UpdateDownload.pause()
         highRefreshRate.release()
         super.onPause()
     }
 
     override fun configureFlutterEngine(flutterEngine: FlutterEngine) {
         super.configureFlutterEngine(flutterEngine)
-        flutterEngine.plugins.add(AppPlugin())
+        flutterEngine.plugins.add(appPlugin)
         flutterEngine.plugins.add(BatteryPlugin())
         flutterEngine.plugins.add(ServicePlugin())
         flutterEngine.plugins.add(TilePlugin())

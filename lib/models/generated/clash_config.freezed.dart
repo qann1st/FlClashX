@@ -3984,7 +3984,7 @@ return $default(_that.enable,_that.device,_that.stack,_that.routeAddress,_that.m
 @JsonSerializable()
 
 class _Tun implements Tun {
-  const _Tun({this.enable = true, this.device = appName, this.stack = TunStack.mips, @JsonKey(name: 'route-address')  List<String> routeAddress = const [], @JsonKey(fromJson: _mtuFromJson) this.mtu = defaultTunMtu, @JsonKey(name: 'congestion-controller', fromJson: _congestionControllerFromJson) this.congestionController = defaultCongestionController, @JsonKey(name: 'route-exclude-address')  List<String> routeExcludeAddress = const [], @JsonKey(name: 'include-package')  List<String> includePackage = const [], @JsonKey(name: 'exclude-package')  List<String> excludePackage = const []}): _routeAddress = routeAddress,_routeExcludeAddress = routeExcludeAddress,_includePackage = includePackage,_excludePackage = excludePackage;
+  const _Tun({this.enable = true, this.device = legacyAppName, this.stack = TunStack.mips, @JsonKey(name: 'route-address')  List<String> routeAddress = const [], @JsonKey(fromJson: _mtuFromJson) this.mtu = defaultTunMtu, @JsonKey(name: 'congestion-controller', fromJson: _congestionControllerFromJson) this.congestionController = defaultCongestionController, @JsonKey(name: 'route-exclude-address')  List<String> routeExcludeAddress = const [], @JsonKey(name: 'include-package')  List<String> includePackage = const [], @JsonKey(name: 'exclude-package')  List<String> excludePackage = const []}): _routeAddress = routeAddress,_routeExcludeAddress = routeExcludeAddress,_includePackage = includePackage,_excludePackage = excludePackage;
   factory _Tun.fromJson(Map<String, dynamic> json) => _$TunFromJson(json);
 
 @override@JsonKey() final  bool enable;

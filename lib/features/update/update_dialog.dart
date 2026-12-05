@@ -7,8 +7,8 @@ import 'package:material_ui/material_ui.dart';
 /// Downloads [update], verifies it and starts the installer, showing progress
 /// in a dialog that stays open until the work finishes.
 ///
-/// Returns true once the installer was started; the caller quits on desktop so
-/// the installer can replace the running files.
+/// Returns true after the download is handed off for installation. The caller
+/// quits on desktop so the installer can replace the running files.
 Future<bool> showAppUpdateDownloadDialog(
   BuildContext context,
   AppUpdate update,
@@ -16,12 +16,7 @@ Future<bool> showAppUpdateDownloadDialog(
   final result = await dialogs.showCommonDialog<bool>(
     context: context,
     dismissible: false,
-    // `dismissible` blocks outside taps only. Android's Back gesture must not
-    // pop a running update and make its caller treat it as declined.
-    child: PopScope(
-      canPop: false,
-      child: _UpdateDownloadDialog(update: update),
-    ),
+    child: _UpdateDownloadDialog(update: update),
   );
   return result ?? false;
 }
@@ -71,43 +66,51 @@ class _UpdateDownloadDialogState extends State<_UpdateDownloadDialog> {
   Widget build(BuildContext context) {
     final appLocalizations = currentAppLocalizations;
     final error = _error;
-    return CommonDialog(
-      title: '${appLocalizations.download} ${widget.update.displayVersion}',
-      actions: error == null
-          ? null
-          : [
-              TextButton(
-                onPressed: () => Navigator.of(context).pop(false),
-                child: Text(appLocalizations.close),
+    return PopScope(
+      canPop: false,
+      onPopInvokedWithResult: (didPop, _) {
+        if (!didPop && error == null && system.isAndroid) {
+          unawaited(system.back());
+        }
+      },
+      child: CommonDialog(
+        title: '${appLocalizations.download} ${widget.update.displayVersion}',
+        actions: error == null
+            ? null
+            : [
+                TextButton(
+                  onPressed: () => Navigator.of(context).pop(false),
+                  child: Text(appLocalizations.close),
+                ),
+              ],
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            if (error == null) ...[
+              ClipPath(
+                clipper: ShapeBorderClipper(
+                  shape: AppShape.all(AppCorner.xs),
+                  textDirection: Directionality.of(context),
+                ),
+                child: LinearProgressIndicator(
+                  value: _progress == 0 ? null : _progress,
+                ),
               ),
-            ],
-      child: Column(
-        mainAxisSize: MainAxisSize.min,
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        children: [
-          if (error == null) ...[
-            ClipPath(
-              clipper: ShapeBorderClipper(
-                shape: AppShape.all(AppCorner.xs),
-                textDirection: Directionality.of(context),
+              const SizedBox(height: 8),
+              Text(
+                '${(_progress * 100).round()}%',
+                textAlign: TextAlign.center,
+                style: AppTextStyle.footnote.of(context),
               ),
-              child: LinearProgressIndicator(
-                value: _progress == 0 ? null : _progress,
+            ] else
+              Text(
+                error,
+                textAlign: TextAlign.center,
+                style: AppTextStyle.subheadline.of(context),
               ),
-            ),
-            const SizedBox(height: 8),
-            Text(
-              '${(_progress * 100).round()}%',
-              textAlign: TextAlign.center,
-              style: AppTextStyle.footnote.of(context),
-            ),
-          ] else
-            Text(
-              error,
-              textAlign: TextAlign.center,
-              style: AppTextStyle.subheadline.of(context),
-            ),
-        ],
+          ],
+        ),
       ),
     );
   }

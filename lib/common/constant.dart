@@ -9,7 +9,9 @@ import 'package:fl_clash/enum/enum.dart';
 import 'package:fl_clash/models/models.dart';
 import 'package:material_ui/material_ui.dart';
 
-const appName = 'FlClashX';
+const appName = 'ElyClash';
+// Keeps existing backups, logs, autostart entries and network settings.
+const legacyAppName = 'FlClashX';
 const appHelperService = 'FlClashXHelperService';
 
 /// The core this app ships: a mihomo fork. Windows builds carry Elysium-Core,
@@ -138,7 +140,7 @@ const appliedConfigMd5Key = 'applied_config_md5';
 const defaultSystemDnsFallback = '1.1.1.1';
 
 /// This fork's repository: the About page links to it.
-const repository = 'qann1st/FlClashX';
+const repository = 'elysiumorg/ElyClash';
 const maxMobileWidth = 600;
 const maxLaptopWidth = 840;
 const defaultTestUrl = 'https://www.gstatic.com/generate_204';

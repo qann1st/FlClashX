@@ -1,6 +1,6 @@
 # AGENTS.md — what this fork owns and what must not break
 
-FlClashX is a fork of `flclashx/FlClashX` (formerly `pluralplay/FlClashX`),
+ElyClash (`elysiumorg/ElyClash`, formerly `qann1st/FlClashX`) is a fork of `flclashx/FlClashX`,
 itself a fork of `chen08209/FlClash`, a Flutter client for mihomo on Android,
 Windows, Linux and macOS. Releases are cut from tags (`v*`), built by `.github/workflows/build.yaml`,
 and published as GitHub releases. This file is for the next agent or maintainer:
@@ -86,7 +86,7 @@ starts compiling `transport/zapret`, the `-modfile` split is broken.
 
 ## 4. User-Agent and About screen
 
-- `lib/common/package.dart` builds `FlClashX/v<app> core/<core>/v<core> Platform/<os>`.
+- `lib/common/package.dart` builds `ElyClash/v<app> core/<core>/v<core> Platform/<os>`.
   The core name is `Elysium-Core` on Windows and `Prizrak-Core` everywhere else
   (`lib/common/constant.dart`, `coreDisplayName`).
 - `lib/views/about.dart` links the core to `legiz-ru/Prizrak-Core`.

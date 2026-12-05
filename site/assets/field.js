@@ -3,8 +3,6 @@ globalThis.FlClashField = (() => {
 
   const COS = Math.cos(Math.PI / 6);
   const SIN = 0.5;
-  // Bar thickness and bar step of the logo glyph, in lane pitches. Odd lanes sit half a step along, which is what
-  // stacks a two-step bar, a one-step bar and a dot into the logo.
   const THICKNESS = 0.75;
   const STEP = 1.125;
   const PALETTE = [0, 0, 0, 1, 1, 2, 3, 4, 5];
@@ -16,8 +14,8 @@ globalThis.FlClashField = (() => {
   const pick = (list) => list[Math.floor(Math.random() * list.length)];
   const spring = (t) => (t >= 1 ? 1 : 1 - Math.exp(-7.5 * t) * Math.cos(8.5 * t));
 
-  // `avoid` and `stage` report boxes in the canvas's own coordinates.
-  function mount(canvas, { avoid = () => [], stage = () => null, still = () => false } = {}) {
+  // `avoid` reports boxes in the canvas's own coordinates.
+  function mount(canvas, { avoid = () => [], still = () => false } = {}) {
     const ctx = canvas.getContext('2d');
     if (!ctx) return null;
 
@@ -29,7 +27,6 @@ globalThis.FlClashField = (() => {
     let lanes = [];
     let capsules = [];
     let colors = [];
-    let logoColors = [];
     let frame = 0;
     let last = 0;
     let tempo = 1;
@@ -97,7 +94,6 @@ globalThis.FlClashField = (() => {
       const style = getComputedStyle(canvas);
       const read = (name) => style.getPropertyValue(name).trim() || '#999';
       colors = [1, 2, 3, 4, 5, 6].map((index) => read(`--field-${index}`));
-      logoColors = [1, 2, 3].map((index) => read(`--g${index}`));
     }
 
     function begin(capsule, phase, span) {
@@ -141,7 +137,6 @@ globalThis.FlClashField = (() => {
         settle(capsule, lane, from);
         capsule.keep = pick(LENGTHS);
         capsule.color = pick(PALETTE);
-        capsule.logo = 0;
         return true;
       }
       return false;
@@ -209,44 +204,16 @@ globalThis.FlClashField = (() => {
           capsule.w = spring(progress);
           if (done) {
             capsule.w = 1;
-            rest(capsule, capsule.logo ? 1.6 : 1.2);
-            if (capsule.logo) capsule.span += 3.4;
+            rest(capsule, 1.2);
           }
           break;
       }
     }
 
-    function assemble() {
-      const target = stage();
-      if (!target) return [];
-      const cx = (target.left + target.right) / 2;
-      const cy = (target.top + target.bottom) / 2;
-      let best = null;
-      for (let lane = 0; lane + 2 < lanes.length; lane++) {
-        const shift = lane & 1;
-        const [top, middle, bottom] = [lanes[lane].open, lanes[lane + 1].open, lanes[lane + 2].open];
-        for (let cell = 0; cell + 2 < top.length; cell++) {
-          const fits =
-            top[cell] && top[cell + 1] && top[cell + 2] && middle[cell + shift] && middle[cell + shift + 1] && bottom[cell + 1];
-          if (!fits) continue;
-          const [x, y] = point(lane + 1, cell + shift + 0.5);
-          const distance = (x - cx) ** 2 + (y - cy) ** 2;
-          if (!best || distance < best.distance) best = { lane, cell, shift, distance };
-        }
-      }
-      if (!best) return [];
-      const { lane, cell, shift } = best;
-      return [
-        { lane, a: cell, b: cell + 2, keep: 2, logo: 1 },
-        { lane: lane + 1, a: cell + shift, b: cell + shift + 1, keep: 1, logo: 2 },
-        { lane: lane + 2, a: cell + 1, b: cell + 1, keep: 0, logo: 3 },
-      ];
-    }
-
     function seed(intro) {
       capsules = [];
       const create = (shape, delay) => {
-        const capsule = { color: pick(PALETTE), logo: 0, w: 1, eager: false, from: 0, to: 0, ...shape };
+        const capsule = { color: pick(PALETTE), w: 1, eager: false, from: 0, to: 0, ...shape };
         capsules.push(capsule);
         if (intro) {
           capsule.w = 0;
@@ -255,7 +222,6 @@ globalThis.FlClashField = (() => {
           rest(capsule);
         }
       };
-      assemble().forEach((shape) => create(shape, 0.95 - shape.logo * 0.13));
       const busy = lanes.map((lane, index) => (lane.runs.length ? index : -1)).filter((index) => index >= 0);
       const total = clamp(Math.round(busy.length * 0.62), 0, width < 700 ? 16 : 30);
       for (let attempt = 0; capsules.length < total && attempt < total * 6; attempt++) {
@@ -276,7 +242,7 @@ globalThis.FlClashField = (() => {
         if (capsule.w < 0.02) continue;
         const [x1, y1] = point(capsule.lane, capsule.a);
         const [x2, y2] = point(capsule.lane, capsule.b);
-        ctx.strokeStyle = capsule.logo ? logoColors[capsule.logo - 1] : colors[capsule.color];
+        ctx.strokeStyle = colors[capsule.color];
         ctx.lineWidth = pitch * THICKNESS * capsule.w;
         ctx.beginPath();
         ctx.moveTo(x1, y1);

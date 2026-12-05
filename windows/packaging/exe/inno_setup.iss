@@ -18,7 +18,7 @@ WizardStyle=modern
 PrivilegesRequired={{PRIVILEGES_REQUIRED}}
 ArchitecturesAllowed={{ARCH}}
 ArchitecturesInstallIn64BitMode={{ARCH}}
-UninstallDisplayIcon={uninstallexe}
+UninstallDisplayIcon={app}\{{EXECUTABLE_NAME}}
 ChangesAssociations=yes
 UsePreviousAppDir=yes
 UsePreviousGroup=yes
@@ -297,6 +297,11 @@ begin
     Result := Result + MemoTasksInfo + NewLine;
 end;
 
+function HasLegacyDesktopShortcut(): Boolean;
+begin
+  Result := IsUpgrade and FileExists(ExpandConstant('{autodesktop}\FlClashX.lnk'));
+end;
+
 procedure CurStepChanged(CurStep: TSetupStep);
 begin
   if CurStep = ssPostInstall then
@@ -304,6 +309,15 @@ begin
     SHChangeNotify(SHCNE_ASSOCCHANGED, SHCNF_IDLIST, 0, 0);
     ClearStaleProxy;
     RetireLegacyInstall;
+    if IsUpgrade then
+    begin
+      if FileExists(ExpandConstant('{autoprograms}\{{DISPLAY_NAME}}.lnk')) then
+        DeleteFile(ExpandConstant('{autoprograms}\FlClashX.lnk'));
+      if FileExists(ExpandConstant('{autodesktop}\{{DISPLAY_NAME}}.lnk')) then
+        DeleteFile(ExpandConstant('{autodesktop}\FlClashX.lnk'));
+    end;
+    if HelperHeld then
+      RunHidden('sc.exe', 'config "' + HelperService + '" DisplayName= "{{DISPLAY_NAME}} Helper"');
     ReleaseHelper;
   end;
 end;
@@ -377,6 +391,7 @@ Source: "{{CLEAR_PROXY_SCRIPT}}"; Flags: dontcopy
 [Icons]
 Name: "{autoprograms}\{{DISPLAY_NAME}}"; Filename: "{app}\{{EXECUTABLE_NAME}}"
 Name: "{autodesktop}\{{DISPLAY_NAME}}"; Filename: "{app}\{{EXECUTABLE_NAME}}"; Tasks: desktopicon
+Name: "{autodesktop}\{{DISPLAY_NAME}}"; Filename: "{app}\{{EXECUTABLE_NAME}}"; Check: HasLegacyDesktopShortcut
 
 [Run]
 Filename: "{app}\{{EXECUTABLE_NAME}}"; Parameters: "--show-after-update"; Description: "{cm:LaunchProgram,{{DISPLAY_NAME}}}"; Flags: {{RUN_FLAGS}} nowait postinstall skipifsilent

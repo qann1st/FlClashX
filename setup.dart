@@ -418,7 +418,7 @@ Future<void> _packageMacos(_Build build) async {
     '--overwrite',
     if (identity.isNotEmpty) '--no-code-sign',
     '--dmg-title',
-    _appName,
+    build.packagingConfig('dmg')['title'] as String,
     app,
     staging.path,
   ]);

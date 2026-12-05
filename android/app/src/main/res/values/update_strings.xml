@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="update_downloading">Downloading ElyClash update</string>
+    <string name="update_ready">ElyClash update downloaded</string>
+    <string name="update_open_installer">Tap to open the system installer</string>
+    <string name="update_install_failed">Could not open the ElyClash update</string>
+</resources>

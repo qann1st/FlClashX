@@ -5,11 +5,11 @@ void main() {
   group('ProtocolRegistrationPlan', () {
     test('builds registry writes for URL protocol registration', () {
       const plan = ProtocolRegistrationPlan(
-        scheme: 'flclash',
+        scheme: 'elyclash',
         executable: r'C:\Program Files\FlClash\FlClash.exe',
       );
 
-      expect(plan.protocolKey, r'Software\Classes\flclash');
+      expect(plan.protocolKey, r'Software\Classes\elyclash');
       expect(plan.commandKey, r'shell\open\command');
       expect(plan.protocolValueName, 'URL Protocol');
       expect(plan.protocolValue, '');
@@ -33,12 +33,12 @@ void main() {
         plan.desktopEntry,
         '[Desktop Entry]\n'
         'Type=Application\n'
-        'Name=FlClash\n'
+        'Name=ElyClash\n'
         'NoDisplay=true\n'
         'Exec="/home/me/Apps/FlClash.AppImage" %u\n'
         'MimeType=x-scheme-handler/clash;x-scheme-handler/clashmeta;'
         'x-scheme-handler/flclash;x-scheme-handler/flclashx;'
-        'x-scheme-handler/clashx;\n',
+        'x-scheme-handler/clashx;x-scheme-handler/elyclash;\n',
       );
     });
 
@@ -51,6 +51,7 @@ void main() {
         'x-scheme-handler/flclash',
         'x-scheme-handler/flclashx',
         'x-scheme-handler/clashx',
+        'x-scheme-handler/elyclash',
       ]);
     });
 

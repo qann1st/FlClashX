@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="update_downloading">Скачивание обновления ElyClash</string>
+    <string name="update_ready">Обновление ElyClash скачано</string>
+    <string name="update_open_installer">Нажмите, чтобы открыть системный установщик</string>
+    <string name="update_install_failed">Не удалось открыть обновление ElyClash</string>
+</resources>

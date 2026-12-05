@@ -84,10 +84,20 @@
                 <data android:scheme="flclash" />
                 <data android:scheme="flclashx" />
                 <data android:scheme="clashx" />
+                <data android:scheme="elyclash" />
 
                 <data android:host="install-config" />
             </intent-filter>
         </activity>
+
+        <receiver
+            android:name=".UpdateDownloadReceiver"
+            android:exported="true"
+            android:permission="android.permission.SEND_DOWNLOAD_COMPLETED_INTENTS">
+            <intent-filter>
+                <action android:name="android.intent.action.DOWNLOAD_COMPLETE" />
+            </intent-filter>
+        </receiver>
 
         <activity
             android:name=".QuickActionActivity"

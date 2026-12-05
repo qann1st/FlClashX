@@ -19,7 +19,7 @@ on:
         type: string
         required: false
       macos_runner:
-        description: 'Runner image for the macOS arm64 build; defaults to macos-26. Another image dodges a pool GitHub cannot allocate.'
+        description: 'Runner image for the macOS arm64 build; defaults to blacksmith-6vcpu-macos-26.'
         type: string
         required: false
       source_run_id:
@@ -42,7 +42,7 @@ env:
   FLCLASHX_UPDATE_MANIFEST_URL: https://elysium.s3.cloud.ru/update.json
   # See CI Caches in .agents/commands.md.
   BRANCH_CACHE: ${{ !startsWith(github.ref, 'refs/tags/') }}
-  FLUTTER_VERSION: '3.50.1'
+  FLUTTER_VERSION: '3.50.2'
   GO_VERSION: '1.27.1'
   NDK_VERSION: r28c
 
@@ -54,10 +54,10 @@ jobs:
     if: &checks >-
       inputs.upload_only != true &&
       (github.event_name == 'workflow_dispatch' || !github.event.repository.private)
-    runs-on: ubuntu-24.04
+    runs-on: blacksmith-4vcpu-ubuntu-2404
     steps:
       - name: Checkout
-        uses: actions/checkout@v5
+        uses: useblacksmith/checkout@v1
         with:
           fetch-depth: 0
 
@@ -120,10 +120,10 @@ jobs:
   plugins:
     name: Plugins
     if: *checks
-    runs-on: ubuntu-24.04
+    runs-on: blacksmith-4vcpu-ubuntu-2404
     steps:
       - name: Checkout
-        uses: actions/checkout@v5
+        uses: useblacksmith/checkout@v1
 
       - name: Setup Flutter
         uses: subosito/flutter-action@v2
@@ -151,11 +151,11 @@ jobs:
       matrix:
         include:
           - platform: linux
-            os: ubuntu-24.04
+            os: blacksmith-4vcpu-ubuntu-2404
           - platform: windows
-            os: windows-2022
+            os: blacksmith-4vcpu-windows-2025
           - platform: macos
-            os: macos-26
+            os: blacksmith-6vcpu-macos-26
     steps:
       - name: Checkout
         uses: actions/checkout@v5
@@ -211,10 +211,10 @@ jobs:
   go:
     name: Go core
     if: *checks
-    runs-on: ubuntu-24.04
+    runs-on: blacksmith-4vcpu-ubuntu-2404
     steps:
       - name: Checkout
-        uses: actions/checkout@v5
+        uses: useblacksmith/checkout@v1
 
       - name: Setup Go
         uses: actions/setup-go@v6
@@ -253,10 +253,10 @@ jobs:
   android:
     name: Android unit tests
     if: *checks
-    runs-on: ubuntu-24.04
+    runs-on: blacksmith-4vcpu-ubuntu-2404
     steps:
       - name: Checkout
-        uses: actions/checkout@v5
+        uses: useblacksmith/checkout@v1
 
       - name: Setup Go
         uses: actions/setup-go@v6
@@ -317,10 +317,10 @@ jobs:
   rust:
     name: Rust
     if: *checks
-    runs-on: ubuntu-24.04
+    runs-on: blacksmith-4vcpu-ubuntu-2404
     steps:
       - name: Checkout
-        uses: actions/checkout@v5
+        uses: useblacksmith/checkout@v1
 
       - name: Setup Rust cache
         uses: Swatinem/rust-cache@v2
@@ -343,7 +343,7 @@ jobs:
   windows-helper-test:
     name: Windows helper test
     if: *checks
-    runs-on: windows-2022
+    runs-on: blacksmith-4vcpu-windows-2025
     steps:
       - name: Checkout
         uses: actions/checkout@v5
@@ -363,7 +363,7 @@ jobs:
   build:
     # Releases publish where the release links point: the public repository.
     if: >-
-      github.repository == 'qann1st/FlClashX' && (
+      github.repository == 'elysiumorg/ElyClash' && (
         (github.event_name == 'push' && startsWith(github.ref, 'refs/tags/v')) ||
         (github.event_name == 'workflow_dispatch' && inputs.build_platforms != '')
       )
@@ -383,10 +383,11 @@ jobs:
       matrix:
         include:
           - platform: android
-            os: ubuntu-24.04
+            os: blacksmith-4vcpu-ubuntu-2404
           - platform: windows
-            os: windows-2022
+            os: blacksmith-4vcpu-windows-2025
             arch: amd64
+          # Build against Ubuntu 22.04 libraries for older Linux hosts.
           - platform: linux
             os: ubuntu-22.04
             arch: amd64
@@ -399,14 +400,15 @@ jobs:
             os: macos-26-intel
             arch: amd64
           - platform: macos
-            os: ${{ inputs.macos_runner || 'macos-26' }}
+            os: ${{ inputs.macos_runner || 'blacksmith-6vcpu-macos-26' }}
             arch: arm64
+          # Blacksmith Windows runners are x64.
           - platform: windows
             os: windows-11-arm
             arch: arm64
             flutter-channel: master
           - platform: linux
-            os: ubuntu-24.04-arm
+            os: blacksmith-4vcpu-ubuntu-2404-arm
             arch: arm64
             flutter-channel: master
 
@@ -614,12 +616,12 @@ jobs:
          !contains(needs.*.result, 'failure') &&
          !contains(needs.*.result, 'cancelled'))
       )
-    runs-on: ubuntu-24.04
+    runs-on: blacksmith-4vcpu-ubuntu-2404
     env:
       RELEASE_TAG: ${{ inputs.release_tag || github.ref_name }}
     steps:
       - name: Checkout
-        uses: actions/checkout@v5
+        uses: useblacksmith/checkout@v1
         with:
           fetch-depth: 0
           ref: ${{ inputs.release_tag || github.ref }}
@@ -791,10 +793,10 @@ jobs:
     needs: [ upload ]
     # The AUR package belongs to upstream; this fork has no AUR_SSH_PRIVATE_KEY.
     if: false
-    runs-on: ubuntu-24.04
+    runs-on: blacksmith-4vcpu-ubuntu-2404
     steps:
       - name: Checkout
-        uses: actions/checkout@v5
+        uses: useblacksmith/checkout@v1
 
       - name: Setup SSH for AUR
         env:
@@ -873,7 +875,7 @@ jobs:
         working-directory: /tmp/aur-pkg
         run: |
           git config user.email "github-actions[bot]@users.noreply.github.com"
-          git config user.name "Github Actions (pluralplay)"
+          git config user.name "Github Actions (qann1st)"
           git add PKGBUILD .SRCINFO
           if ! git diff --cached --quiet; then
             git commit -m "Update to $GITHUB_REF_NAME"
@@ -885,10 +887,10 @@ jobs:
     # Posts as long as the GitHub release succeeded, whatever AUR did.
     # Disabled: this fork has no Telegram bot secrets.
     if: false
-    runs-on: ubuntu-24.04
+    runs-on: blacksmith-4vcpu-ubuntu-2404
     steps:
       - name: Checkout
-        uses: actions/checkout@v5
+        uses: useblacksmith/checkout@v1
         with:
           fetch-depth: 0
 

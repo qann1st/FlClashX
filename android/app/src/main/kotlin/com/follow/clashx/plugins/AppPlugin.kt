@@ -29,6 +29,7 @@ import androidx.core.view.ViewCompat
 import androidx.core.view.WindowInsetsCompat
 import com.follow.clashx.Haptics
 import com.follow.clashx.R
+import com.follow.clashx.UpdateDownload
 import com.follow.clashx.VPN_PERMISSION_MESSAGE
 import com.follow.clashx.common.Components
 import com.follow.clashx.common.GlobalState
@@ -241,9 +242,28 @@ class AppPlugin : FlutterPlugin, MethodChannel.MethodCallHandler, ActivityAware 
                 result.success(openVpnSettings())
             }
 
-            "installApk" -> {
-                val path = call.argument<String>("path")
-                result.success(path != null && installApk(path))
+            "enqueueUpdate" -> {
+                val url = call.argument<String>("url")
+                val id = url?.let {
+                    runCatching {
+                        UpdateDownload.enqueue(
+                            GlobalState.application, it, call.argument<String>("sha256"),
+                        )
+                    }.getOrNull()
+                }
+                if (id != null && !isRequestingNotificationPermission) {
+                    requestNotificationPermission {}
+                }
+                result.success(id)
+            }
+
+            "updateProgress" -> reply(result) {
+                val id = call.argument<Number>("id")?.toLong()
+                id?.let { UpdateDownload.progress(GlobalState.application, it) }
+            }
+
+            "offerLocalUpdate" -> {
+                result.success(UpdateDownload.offerLocalApk(GlobalState.application))
             }
 
             "shareFile" -> {
@@ -398,30 +418,21 @@ class AppPlugin : FlutterPlugin, MethodChannel.MethodCallHandler, ActivityAware 
         }
     }
 
-    private fun installApk(path: String): Boolean {
-        val context = GlobalState.application
-        val file = File(path)
-        if (!file.isFile) return false
+    internal fun installApk(path: String): Boolean {
+        val activity = activity ?: return false
+        if (!File(path).isFile) return false
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O &&
-            !context.packageManager.canRequestPackageInstalls()
+            !activity.packageManager.canRequestPackageInstalls()
         ) {
             // The first update asks for "install unknown apps" and then
             // continues from onActivityResult, so the user sees one flow.
             pendingInstallPath = path
             val settingsIntent = Intent(
                 Settings.ACTION_MANAGE_UNKNOWN_APP_SOURCES,
-                "package:${context.packageName}".toUri(),
+                "package:${activity.packageName}".toUri(),
             )
             return try {
-                val started = activity?.startActivityForResult(
-                    settingsIntent,
-                    INSTALL_PACKAGE_REQUEST_CODE,
-                ) != null
-                if (!started) {
-                    context.startActivity(settingsIntent.apply {
-                        addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
-                    })
-                }
+                activity.startActivityForResult(settingsIntent, INSTALL_PACKAGE_REQUEST_CODE)
                 true
             } catch (_: Exception) {
                 pendingInstallPath = null
@@ -432,7 +443,7 @@ class AppPlugin : FlutterPlugin, MethodChannel.MethodCallHandler, ActivityAware 
     }
 
     private fun launchApkInstaller(path: String): Boolean {
-        val context = GlobalState.application
+        val context = activity ?: return false
         val file = File(path)
         if (!file.isFile) return false
         return try {
@@ -443,19 +454,9 @@ class AppPlugin : FlutterPlugin, MethodChannel.MethodCallHandler, ActivityAware 
             )
             val intent = Intent(Intent.ACTION_VIEW).apply {
                 setDataAndType(uri, "application/vnd.android.package-archive")
-                addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
                 addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
             }
-            // An Activity token lets Android show the package installer even
-            // when this task is merely hidden in Recents. The application
-            // context fallback still works if an activity was detached while
-            // the download completed.
-            val activity = activity
-            if (activity != null) {
-                activity.startActivity(intent)
-            } else {
-                context.startActivity(intent)
-            }
+            context.startActivity(intent)
             true
         } catch (_: Exception) {
             false
@@ -709,7 +710,9 @@ class AppPlugin : FlutterPlugin, MethodChannel.MethodCallHandler, ActivityAware 
         if (requestCode == INSTALL_PACKAGE_REQUEST_CODE) {
             val path = pendingInstallPath
             pendingInstallPath = null
-            if (path != null) {
+            if (path != null && (Build.VERSION.SDK_INT < Build.VERSION_CODES.O ||
+                    GlobalState.application.packageManager.canRequestPackageInstalls())
+            ) {
                 launchApkInstaller(path)
             }
             return true

@@ -584,6 +584,8 @@ class GeneralView extends ConsumerWidget {
     final externalController = controllerAddress.isNotEmpty;
     final androidSecure = ref.watch(androidSecureProvider);
     final simple = ref.watch(simpleModeProvider);
+    final showKillSwitch =
+        !safeModeBuild && (system.hasHelperService || system.isMacOS);
     final providerSimple = ref.watch(
       managedSettingsProvider.select(
         (keys) => keys.contains(simpleModeSetting),
@@ -619,7 +621,10 @@ class GeneralView extends ConsumerWidget {
             ),
           generateSection(
             title: appLocalizations.startupAndBackground,
-            items: _startupItems(appLocalizations, simple: simple),
+            items: [
+              ..._startupItems(appLocalizations, simple: simple),
+              if (simple && showKillSwitch) const KillSwitchItem(),
+            ],
             footer: [
               if (system.isDesktop) appLocalizations.silentLaunchDesc,
               appLocalizations.autoRunDesc,
@@ -631,12 +636,7 @@ class GeneralView extends ConsumerWidget {
             title: appLocalizations.requestsAndUpdates,
             items: _requestItems(),
           ),
-          if (!safeModeBuild &&
-              (system.hasHelperService || system.isMacOS)) ...[
-            const ListSectionGap(),
-            generateSection(items: const [KillSwitchItem()]),
-          ],
-          if (!simple) ...[
+          if (!simple)
             generateSection(
               title: appLocalizations.inbound,
               items: _inboundItems(
@@ -653,17 +653,21 @@ class GeneralView extends ConsumerWidget {
                 appLocalizations.authenticationDesc,
               ].join('\n'),
             ),
+          if (!simple)
             generateSection(
               title: appLocalizations.connection,
-              items: _connectionItems(),
+              items: [
+                if (showKillSwitch) const KillSwitchItem(),
+                ..._connectionItems(),
+              ],
               footer: appLocalizations.autoCloseConnectionsDesc,
             ),
+          if (!simple)
             generateSection(
               title: appLocalizations.core,
               items: _coreItems(),
               footer: appLocalizations.ipv6Desc,
             ),
-          ],
           generateSection(
             title: appLocalizations.logsAndDiagnostics,
             items: _logItems(),

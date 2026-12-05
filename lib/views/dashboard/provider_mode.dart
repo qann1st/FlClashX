@@ -14,9 +14,7 @@ import 'style.dart';
 const _logoSize = 56.0;
 const _connectHeight = 56.0;
 
-/// The service's logo and name over a `providermode` dashboard: `nologo`
-/// leaves the logo out and sets the name a size larger, `noservice` leaves the
-/// whole line out.
+/// The service's logo and name over a `providermode` dashboard.
 class ProviderHeader extends ConsumerWidget {
   const ProviderHeader({super.key});
 
@@ -26,18 +24,23 @@ class ProviderHeader extends ConsumerWidget {
     if (headers == null || headers.noService) {
       return const SizedBox.shrink();
     }
+    final logoUrl = headers.noLogo ? null : headers.serviceLogo;
+    final logoPath = logoUrl == null
+        ? null
+        : ref.watch(panelLogoPathProvider(logoUrl)).value;
     return Row(
       mainAxisAlignment: MainAxisAlignment.center,
       spacing: 12,
       children: [
-        if (!headers.noLogo) _ServiceLogo(url: headers.serviceLogo),
+        if (logoPath != null) _ServiceLogo(url: logoUrl!, path: logoPath),
         Flexible(
           child: EmojiText(
             headers.serviceName ?? appName,
             maxLines: 1,
             overflow: TextOverflow.ellipsis,
-            style: (headers.noLogo ? AppTextStyle.title1 : AppTextStyle.title2)
-                .of(context, emphasized: true),
+            style:
+                (logoPath == null ? AppTextStyle.title1 : AppTextStyle.title2)
+                    .of(context, emphasized: true),
           ),
         ),
       ],
@@ -45,40 +48,31 @@ class ProviderHeader extends ConsumerWidget {
   }
 }
 
-/// The panel's logo, png or svg, else the app's own icon.
-class _ServiceLogo extends ConsumerWidget {
-  const _ServiceLogo({this.url});
+class _ServiceLogo extends StatelessWidget {
+  const _ServiceLogo({required this.url, required this.path});
 
-  final String? url;
+  final String url;
+  final String path;
 
   @override
-  Widget build(BuildContext context, WidgetRef ref) {
-    final url = this.url;
-    final fallback = Image.asset(
-      'assets/images/icon.png',
-      width: _logoSize,
-      height: _logoSize,
-      fit: BoxFit.cover,
-    );
-    final path = url == null
-        ? null
-        : ref.watch(panelLogoPathProvider(url)).value;
-    final Widget logo = url == null || path == null
-        ? fallback
-        : url.toLowerCase().endsWith('.svg')
+  Widget build(BuildContext context) {
+    final isSvg =
+        Uri.parse(url).path.toLowerCase().endsWith('.svg') ||
+        path.toLowerCase().endsWith('.svg');
+    final logo = isSvg
         ? SvgPicture.file(
             File(path),
             width: _logoSize,
             height: _logoSize,
             fit: BoxFit.cover,
-            placeholderBuilder: (_) => fallback,
+            errorBuilder: (_, _, _) => const SizedBox.shrink(),
           )
         : Image.file(
             File(path),
             width: _logoSize,
             height: _logoSize,
             fit: BoxFit.cover,
-            errorBuilder: (_, _, _) => fallback,
+            errorBuilder: (_, _, _) => const SizedBox.shrink(),
           );
     return ClipRSuperellipse(
       borderRadius: AppRadius.md,

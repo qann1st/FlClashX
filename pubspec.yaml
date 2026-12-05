@@ -1,5 +1,5 @@
 name: fl_clash
-description: FlClashX, a fork of FlClash - a multi-platform proxy client based on ClashMeta for Remnawave users.
+description: ElyClash, a multi-platform proxy client based on mihomo.
 publish_to: 'none'
 version: 0.6.11+2026120203
 environment:

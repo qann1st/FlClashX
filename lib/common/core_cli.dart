@@ -5,6 +5,7 @@ import 'dart:math';
 
 import 'package:flutter/foundation.dart';
 
+import 'constant.dart';
 import 'path.dart';
 import 'print.dart';
 
@@ -62,7 +63,7 @@ Future<CoreCliExit> runRestartCoreCli({
     endpoint = null;
   }
   if (endpoint == null) {
-    out('FlClashX is not running');
+    out('$appName is not running');
     return CoreCliExit.notRunning;
   }
   final Socket socket;
@@ -73,7 +74,7 @@ Future<CoreCliExit> runRestartCoreCli({
       timeout: _connectTimeout,
     );
   } on SocketException {
-    out('FlClashX is not running');
+    out('$appName is not running');
     return CoreCliExit.notRunning;
   }
   try {
@@ -95,7 +96,7 @@ Future<CoreCliExit> runRestartCoreCli({
     out('Core restart failed${error is String ? ': $error' : ''}');
     return CoreCliExit.failed;
   } catch (error) {
-    out('FlClashX did not answer: $error');
+    out('$appName did not answer: $error');
     return CoreCliExit.noAnswer;
   } finally {
     socket.destroy();

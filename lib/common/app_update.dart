@@ -396,9 +396,9 @@ class AppUpdateService {
     }
   }
 
-  /// Downloads the asset, verifies its SHA-256 when the manifest carries one
-  /// and starts the installer. The caller quits on desktop so the installer
-  /// can replace the running files.
+  /// Downloads the asset and hands it off for installation. On Android the
+  /// native updater owns verification and the foreground installer prompt.
+  /// On desktop the caller quits once the installer can replace its files.
   static Future<UpdateInstallResult> downloadAndInstall(
     AppUpdate update, {
     void Function(int received, int total)? onProgress,
@@ -418,17 +418,44 @@ class AppUpdateService {
     AppUpdate update,
     void Function(int, int)? onProgress,
   ) async {
-    final directory = await getApplicationSupportDirectory();
-    final apk = await _download(
-      update,
-      p.join(directory.path, 'flclashx-update.apk'),
-      onProgress: onProgress,
-    );
-    if (apk == null) return UpdateInstallResult.downloadFailed;
-    final started = await app?.installApk(apk.path) ?? false;
-    return started
-        ? UpdateInstallResult.started
-        : UpdateInstallResult.installFailed;
+    final android = app;
+    if (android == null) return UpdateInstallResult.installFailed;
+    try {
+      final id = await android.enqueueUpdate(
+        update.downloadUrl!,
+        update.sha256,
+      );
+      while (id != null) {
+        final progress = await android.updateProgress(id);
+        if (progress?['state'] == 'complete') {
+          return UpdateInstallResult.started;
+        }
+        if (progress?['state'] != 'downloading') break;
+        onProgress?.call(
+          progress!['received'] as int,
+          progress['total'] as int,
+        );
+        await Future<void>.delayed(const Duration(seconds: 1));
+      }
+      // Older panel URLs can still use the app's HTTP and proxy settings
+      // when Android's download service cannot reach them.
+      final directory = await getApplicationSupportDirectory();
+      final apk = await _download(
+        update,
+        p.join(directory.path, 'updates', 'fallback-update.apk'),
+        onProgress: onProgress,
+      );
+      if (apk == null) return UpdateInstallResult.downloadFailed;
+      return await android.offerLocalUpdate()
+          ? UpdateInstallResult.started
+          : UpdateInstallResult.installFailed;
+    } catch (error) {
+      commonPrint.log(
+        'Android update download failed: ${compactError(error)}',
+        logLevel: LogLevel.warning,
+      );
+      return UpdateInstallResult.downloadFailed;
+    }
   }
 
   // --------------------------------------------------------------- Windows

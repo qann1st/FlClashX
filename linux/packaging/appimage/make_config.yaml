@@ -1,4 +1,4 @@
-display_name: FlClashX
+display_name: ElyClash
 
 icon: ./assets/images/icon.png
 
@@ -8,14 +8,15 @@ supported_mime_type:
   - x-scheme-handler/flclash
   - x-scheme-handler/flclashx
   - x-scheme-handler/clashx
+  - x-scheme-handler/elyclash
 
 keywords:
-  - FlClashX
+  - ElyClash
   - Clash
   - Mihomo
   - Proxy
 
-generic_name: FlClashX
+generic_name: ElyClash
 
 categories:
   - Network

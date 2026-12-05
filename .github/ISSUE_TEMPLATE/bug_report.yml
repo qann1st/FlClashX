@@ -24,7 +24,7 @@ body:
   - type: textarea
     attributes:
       label: Версия / Version
-      description: Пожалуйста, укажите конкретную версию FlClashX / Please provide the specific version of FlClashX.
+      description: Пожалуйста, укажите конкретную версию ElyClash / Please provide the specific version of ElyClash.
     validations:
       required: true
   - type: textarea

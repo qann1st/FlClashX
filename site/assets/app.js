@@ -134,7 +134,7 @@
     if (!release) return [];
     return buildsFor(platform, arch)
       .map((build) => {
-        const name = `FlClash-${release.version}-${build.id}`;
+        const name = `FlClashX-${build.id}`;
         const asset = release.assets ? release.assets.get(name) : null;
         if (release.assets && !asset) return null;
         return {
@@ -412,22 +412,10 @@
       case 'android':
         return [
           tip(
-            'tipFdroidTitle',
-            'tipFdroid',
-            el(
-              'p',
-              {},
-              el('a', {
-                href: 'https://chen08209.github.io/FlClash-fdroid-repo/repo?fingerprint=789D6D32668712EF7672F9E58DEEB15FBD6DCEEC5AE7A4371EA72F2AAE8A12FD',
-                text: t('tipFdroidLink'),
-              }),
-            ),
-          ),
-          tip(
             'tipIntentTitle',
             'tipIntent',
             commandBlock(
-              ['com.follow.clash.action.START', 'com.follow.clash.action.STOP', 'com.follow.clash.action.TOGGLE'].join(
+              ['com.follow.clashx.action.START', 'com.follow.clashx.action.STOP', 'com.follow.clashx.action.TOGGLE'].join(
                 '\n',
               ),
             ),
@@ -739,11 +727,6 @@
     return matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
   }
 
-  function syncShot() {
-    const theme = root.dataset.theme;
-    $('#shot-dark').media = theme ? (theme === 'dark' ? 'all' : 'not all') : '(prefers-color-scheme: dark)';
-  }
-
   function laneWipe(originX, originY) {
     const width = innerWidth;
     const height = innerHeight;
@@ -774,7 +757,6 @@
     const next = effectiveTheme() === 'dark' ? 'light' : 'dark';
     const apply = () => {
       root.dataset.theme = next;
-      syncShot();
       field?.refresh();
       try {
         localStorage.setItem('flclash.theme', next);
@@ -844,18 +826,6 @@
     reel.refit();
     moveInk($('#platform-seg'), false);
     field?.refresh();
-  }
-
-  function wireGlyph() {
-    const glyph = $('.brand .glyph');
-    const last = $('.sig-3', glyph);
-    glyph.addEventListener('animationend', (event) => {
-      if (event.target === last) glyph.classList.remove('enter', 'wave');
-    });
-    $('.brand').addEventListener('mouseenter', () => {
-      if (!glyph.classList.contains('enter')) glyph.classList.add('wave');
-    });
-    glyph.classList.add('enter');
   }
 
   function splitWordmark() {
@@ -928,32 +898,21 @@
     field = globalThis.FlClashField?.mount($('#field'), {
       avoid: () => [
         taglineBox(),
-        ...[...document.querySelectorAll('#hero-release, #wordmark, .lede, .cta, #cta-note, #facts')]
+        ...[...document.querySelectorAll('#hero-release, #wordmark, .lede, .cta, #cta-note, #facts, .stage')]
           .filter((node) => node.offsetWidth)
           .map(layoutBox),
       ],
-      stage: () => ($('#stage').offsetWidth ? layoutBox($('#stage')) : null),
       still: () => reducedMotion.matches,
     });
     matchMedia('(prefers-color-scheme: dark)').addEventListener('change', () => field?.refresh());
   }
 
-  // Scroll-driven CSS animations stutter in Android WebView at 120 Hz, so the page progress bar and the preview
-  // settling flat follow the scroll position from script instead.
+  // Scroll-driven CSS animations stutter in Android WebView at 120 Hz.
   function followScroll() {
     if (reducedMotion.matches) return;
     const range = root.scrollHeight - innerHeight;
     const read = range > 0 ? Math.min(1, Math.max(0, scrollY / range)) : 0;
     $('.nav-progress').style.transform = `scaleX(${read.toFixed(4)})`;
-
-    const shot = $('.shot');
-    let top = 0;
-    for (let node = shot; node; node = node.offsetParent) top += node.offsetTop;
-    const inset = parseFloat(getComputedStyle(root).scrollPaddingTop) || 0;
-    const travel = (innerHeight - inset + shot.offsetHeight) * 0.42;
-    const flat = Math.min(1, Math.max(0, (scrollY - top + innerHeight) / travel));
-    shot.style.transform =
-      flat < 1 ? `rotateX(${(18 * (1 - flat)).toFixed(2)}deg) scale(${(0.93 + 0.07 * flat).toFixed(4)})` : '';
   }
 
   function wireEvents() {
@@ -1031,13 +990,11 @@
 
   async function start() {
     const carried = takeCarriedView();
-    syncShot();
     splitWordmark();
     applyStaticText();
     reel.build();
     selectTab($('#platform-seg'), state.platform, false);
     wireEvents();
-    wireGlyph();
     wireField();
     const stars = $('#stars');
     if (stars.dataset.count && !stars.hidden) countUp(stars, Number(stars.dataset.count), starFormat());
